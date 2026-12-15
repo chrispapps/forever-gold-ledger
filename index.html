@@ -337,8 +337,10 @@ footer a{color:var(--coin)}
       <label class="chk"><input type="checkbox" id="f-gear"> Hide gear and recipes</label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-flips"></div></div>
-    <div class="vh" style="margin-top:30px"><div><h2 style="font-size:clamp(24px,3vw,32px)">Vendor flips</h2><p>Listings cheaper than what any vendor pays. Buy, then sell straight to a vendor: no cut, no deposit, no waiting. Usually small, and they go fast. For a big one, buy a single unit and sell it to a vendor before buying the rest, in case the game pays less than its data says.</p></div></div>
+    <div class="vh" style="margin-top:30px"><div><h2 style="font-size:clamp(24px,3vw,32px)">Vendor flips</h2><p>Listings cheaper than what any vendor pays. Buy, then sell straight to a vendor: no cut, no deposit, no waiting. Rare, small and gone fast. Items whose vendor price in the data looks wrong are left out; for a big one, still sell a single unit to a vendor before buying more.</p></div></div>
+    <div class="filters" style="padding:0 0 12px"><label>Min profit each (silver)<input type="number" id="f-vprof" value="1" min="0" step="1"></label></div>
     <div class="tbl"><div class="scroll" id="t-vflips"></div></div>
+    <p class="note" id="vf-note"></p>
   </section>
 
   <section id="v-farm" hidden>
@@ -655,13 +657,17 @@ function renderFlips(){
     {k:'chg',l:'24h',f:r=>pct(r.chg)},
   ],flips(fOpts()));
   if(!tk()){$('t-vflips').innerHTML=`<div class="empty">${S.tkErr?'Vendor prices could not load. Press refresh to try again.':'Loading vendor prices…'}</div>`;return}
-  table('t-vflips','vflips',[
+  const vf=vflips({prof:+$('f-vprof').value||0}),when=tk().ts?new Date(tk().ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  if(vf.length)table('t-vflips','vflips',[
     {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed`)},
-    {k:'buy',l:'Buy at',f:r=>money(r.buy)},
+    {k:'buy',l:'Cheapest listing',f:r=>money(r.buy)},
+    {k:'next',l:'Next listing',f:r=>money(r.next)+(r.more?'<small class="up">also under vendor price</small>':'')},
     {k:'vend',l:'Vendor pays',f:r=>money(r.vend)},
     {k:'profit',l:'Profit each',f:r=>`<b class="up">${money(r.profit)}</b>`},
     {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
-  ],vflips(),100);
+  ],vf,100);
+  else $('t-vflips').innerHTML=`<div class="empty">No vendor flips in the latest prices${when?` (from ${when})`:''}. They're rare: players with addons buy them within minutes, and these prices refresh hourly. Check back after the next update.</div>`;
+  $('vf-note').textContent=(when?`Listings as of ${when}; a listing this cheap is often bought within minutes, so check it's still there in game. `:'')+(vf.doubt.length?`Left out ${vf.doubt.length} item${vf.doubt.length>1?'s':''} whose vendor price in the data looks wrong, because they've been listed or sold below it for days (for example ${vf.doubt.slice(0,4).join(', ')}).`:'');
 }
 function renderFarm(){
   table('t-farm','farm',[
@@ -742,9 +748,9 @@ async function loadTk(){
   S.tkErr=false;
   try{
     const d=await getJSON(`https://auctionhouse.tk.gg/api/m/${key}`);
-    const vi=d.f.indexOf('vol24'),sell=new Map(),vol=new Map();
-    for(const x of d.items){if(x.sell)sell.set(x.id,x.sell);if(vi>=0&&x.o)vol.set(x.id,x.o[vi])}
-    (S.tk=S.tk||{})[key]={sell,vol};
+    const fi=k=>d.f.indexOf(k),vi=fi('vol24'),ai=fi('ask2'),mi=fi('median'),sell=new Map(),vol=new Map(),ask2=new Map(),med=new Map();
+    for(const x of d.items){if(x.sell)sell.set(x.id,x.sell);if(x.o){if(vi>=0)vol.set(x.id,x.o[vi]);if(ai>=0&&x.o[ai])ask2.set(x.id,x.o[ai]);if(mi>=0&&x.o[mi])med.set(x.id,x.o[mi])}}
+    (S.tk=S.tk||{})[key]={sell,vol,ask2,med,ts:d.house?.snapshot};
   }catch(e){S.tkErr=true;throw e}
 }
 const tk=()=>S.tk?.[`${S.region}-2-${houseId(S.faction)}`];
@@ -763,13 +769,30 @@ function riskOf(r){
   return {s,l:s<=1?'Low':s<=3?'Medium':'High',vol};
 }
 const riskPill=k=>`<span class="pill ${k.s<=1?'lo':k.s<=3?'md':'hi'}" title="${k.vol==null?'No price history':'Price swing over 14 days: '+num(k.vol*100,0)+'%'}">${k.l}</span>`;
-function vflips(){
-  const it=mine();if(!it||!tk())return [];
-  const out=[],seen=new Set();
-  for(const r of it.rows){
-    const v=vendorOf(r.id);if(!v||!r.minp||r.minp>=v)continue;
-    const k=r.id+'|'+r.bkey;if(seen.has(k))continue;seen.add(k);
-    out.push({r,id:r.id,name:r.name,buy:r.minp,vend:v,profit:v-r.minp,roi:(v-r.minp)/r.minp*100,qty:r.qty});
+// The vendor price in the data is wrong for some items (mostly new Forever ones): if the market has
+// kept the item below its "vendor price" for days, vendors can't really be paying that.
+function vendorTrust(id){
+  const v=vendorOf(id);if(v==null)return null;
+  const ref=hist()?.usual.get(id)??tk()?.med.get(id);
+  if(ref==null||ref<v)return false;
+  // a real vendor flip is a one-off mistake that gets bought fast; under the vendor price for days means the price is wrong
+  const days=(hist()?.items[id]||[]).slice(-8,-1).filter(Boolean);
+  return days.filter(d=>d[0]>0&&d[0]<v).length<3;
+}
+function vflips(o={}){
+  const it=mine(),out=[];out.doubt=[];if(!it||!tk())return out;
+  const minP=(o.prof??1)*100,g=new Map();
+  for(const r of it.rows){ // one row per item: stat variants ("of the Bear") merged
+    if(!r.minp)continue;const e=g.get(r.id);
+    if(!e)g.set(r.id,{r:r.bkey===''?r:it.byId.get(r.id)||r,minp:r.minp,qty:r.qty});
+    else{e.minp=Math.min(e.minp,r.minp);e.qty+=r.qty}
+  }
+  for(const [id,e] of g){
+    const v=vendorOf(id);if(!v||e.minp>=v)continue;
+    if(!vendorTrust(id)){out.doubt.push(e.r.name);continue}
+    if(v-e.minp<minP)continue;
+    const nx=tk().ask2.get(id);
+    out.push({r:e.r,id,name:e.r.name,buy:e.minp,next:nx??null,more:nx!=null&&nx<v,vend:v,profit:v-e.minp,roi:(v-e.minp)/e.minp*100,qty:e.qty});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -784,9 +807,9 @@ function sellPlan(r){
     <div><span>Listings that sell</span><b>${sr==null?'—':num(sr*100,0)+'%'}</b></div>
     <div><span>Listings until it sells</span><b>${relists?num(relists,1):'—'}</b></div>
     <div><span>Sold here, last 24 h</span><b>${vol==null?'—':num(vol,0)}</b></div>
-    <div><span>Vendor pays</span><b>${v==null?'—':money(v)}</b></div>
+    <div><span>Vendor pays</span><b>${v==null?'—':money(v)}</b>${v!=null&&vendorTrust(r.id)===false?'<small style="display:block;font-size:13px;color:var(--mute)">looks wrong: the market stays below it</small>':''}</div>
   </div>`;
-  if(v&&net&&v>=net)h+=`<div class="warn">Vendors pay more than you'd get here after the cut. Sell it to a vendor.</div>`;
+  if(v&&net&&v>=net&&vendorTrust(r.id))h+=`<div class="warn">Vendors pay more than you'd get here after the cut. Sell it to a vendor.</div>`;
   else if(sr!=null&&sr<.15)h+=`<div class="warn">Only ${num(sr*100,0)}% of listings sell. Expect to relist several times and pay the deposit each time; price at or under the lowest listing.</div>`;
   if((r.chg24||0)<-15)h+=`<div class="warn">Price fell ${num(-r.chg24,0)}% in 24 hours. Wait for it to settle before buying a lot.</div>`;
   return h;
@@ -886,8 +909,8 @@ async function vendorPrice(r){
     const el=$('vsell');if(!el)return;
     const m=(t.lines||[]).find(l=>l.k==='money')?.m;
     if(!m){el.innerHTML='<b>Vendor price</b>: vendors won\'t buy it.';return}
-    const flip=r.minp&&r.minp<m;
-    el.innerHTML=`<b>Vendor price</b>: vendors pay ${money(m)} each.`+(flip?` <b class="up">Vendor flip: buy the cheapest listing at ${money(r.minp)} and sell it to a vendor for ${money(m-r.minp)} profit.</b>`:'');
+    const u=usualOf(r.id,r),bad=u!=null&&u<m,flip=r.minp&&r.minp<m&&!bad;
+    el.innerHTML=`<b>Vendor price</b>: vendors pay ${money(m)} each.`+(bad?' The market has stayed below this for days, so the real in-game price is probably lower; check it in game.':'')+(flip?` <b class="up">Vendor flip: buy the cheapest listing at ${money(r.minp)} and sell it to a vendor for ${money(m-r.minp)} profit.</b>`:'');
   }catch(e){const el=$('vsell');if(el)el.textContent='Vendor price: could not load.'}
   setStatus(S.ready,1);
 }
@@ -925,7 +948,7 @@ $('dBody').addEventListener('click',e=>{const a=e.target.closest('a[data-open]')
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderPrices,150)};
 // remembered filter inputs
-const FIL=['f-risk','f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
+const FIL=['f-vprof','f-risk','f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
 for(const id of FIL){const el=$(id);const sv=store.get(id,null);if(sv!=null){if(el.type==='checkbox')el.checked=sv;else el.value=sv}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{store.set(id,el.type==='checkbox'?el.checked:el.value);id==='c-rate'?calc():render()})}
 $('f-prof2').onchange=e=>{store.set('prof2',e.target.value);render()};
