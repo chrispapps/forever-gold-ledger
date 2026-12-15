@@ -169,6 +169,27 @@ dialog::backdrop{background:#12060ccc;backdrop-filter:blur(2px)}
 .dh .q1{color:var(--bandink)}
 .dh img{width:48px;height:48px;border-radius:10px}
 .dh button{background:var(--band2);border-color:#6d2a4a;color:var(--bandink)}
+.wbox{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.wbox input{width:120px}
+.wbtn{display:inline-flex;gap:8px;align-items:center}
+.wbtn[aria-pressed=true]{background:var(--band);color:var(--coin);border-color:var(--band)}
+.wbtn[aria-pressed=true] svg{fill:currentColor}
+.wbox .note{margin:0;flex-basis:100%}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.pill.buy{background:light-dark(#d5f2ec,#0f3a34);color:var(--up)}
+.pill.sell{background:light-dark(#fbe3c2,#4a3210);color:var(--gold)}
+.tin{width:110px;min-height:40px}
+.rm{min-height:40px;padding:0 10px;font-size:14px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e8452c;color:#fff;font-size:12px;font-weight:700;line-height:1}
+.badge[hidden]{display:none}
+.bnav .badge{position:absolute;top:2px;left:calc(50% + 4px)}
+.bnav a{position:relative}
+.npanel{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--band);color:var(--bandink);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.npanel p{margin:0;color:var(--bandmute);max-width:70ch}
+.npanel button{background:var(--coin);color:var(--band);border-color:var(--coin)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:60;display:flex;gap:12px;align-items:center;max-width:min(560px,94vw);background:var(--band);color:var(--bandink);border:1px solid #6d2a4a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px #0008;cursor:pointer}
+.toast[hidden]{display:none}
+.toast b{color:var(--coin)}
 .db{padding:16px 18px 22px}
 .db h3{font-size:21px;margin:18px 0 10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -190,13 +211,15 @@ footer a{color:var(--coin)}
 
 @media(max-width:760px){
   html{scroll-padding-top:120px}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .bnav a{font-size:12px}
   .bar1{flex-wrap:wrap;gap:8px 10px;padding-block:8px}
   .brand b{font-size:21px}
   .gs{order:3;flex-basis:100%;max-width:none}
   .chip{margin-left:auto;min-height:40px;padding:0 10px}
   .chip small{display:none}
   .tabs{display:none}
-  .bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--band);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px #0000003a}
+  .bnav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--band);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px #0000003a}
   .bnav a{display:grid;justify-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--bandmute);font-size:13px;font-weight:600;border-radius:10px;min-height:52px}
   .bnav a[aria-current]{color:var(--coin);background:var(--band2)}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -231,6 +254,8 @@ footer a{color:var(--coin)}
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></symbol>
 </svg>
 
 <header class="hdr">
@@ -255,6 +280,7 @@ footer a{color:var(--coin)}
     <a class="nl" href="#farm"><svg class="i"><use href="#i-farm"/></svg>Farming</a>
     <a class="nl" href="#craft"><svg class="i"><use href="#i-craft"/></svg>Crafting</a>
     <a class="nl" href="#routes"><svg class="i"><use href="#i-routes"/></svg>Trade routes</a>
+    <a class="nl" href="#watch"><svg class="i"><use href="#i-bell"/></svg>Watchlist <span class="badge wb" hidden></span></a>
   </nav>
 </header>
 <nav class="bnav" aria-label="Sections">
@@ -264,6 +290,7 @@ footer a{color:var(--coin)}
   <a class="nl" href="#farm"><svg class="i"><use href="#i-farm"/></svg>Farm</a>
   <a class="nl" href="#craft"><svg class="i"><use href="#i-craft"/></svg>Craft</a>
   <a class="nl" href="#routes"><svg class="i"><use href="#i-routes"/></svg>Routes</a>
+  <a class="nl" href="#watch"><svg class="i"><use href="#i-bell"/></svg>Watch<span class="badge wb" hidden></span></a>
 </nav>
 
 <main class="wrap">
@@ -290,6 +317,7 @@ footer a{color:var(--coin)}
       <label>Min discount %<input type="number" id="f-disc" value="20" min="0" max="95" step="5"></label>
       <label>Min profit (gold)<input type="number" id="f-prof" value="1" min="0" step="1"></label>
       <label>Min sold per day<input type="number" id="f-sold" value="1" min="0" step="0.5"></label>
+      <label>Min sale rate %<input type="number" id="f-srate" value="20" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
       <label>Max buy price (gold)<input type="number" id="f-budget" value="" min="0" step="10" placeholder="any"></label>
       <label class="chk"><input type="checkbox" id="f-gear"> Hide gear and recipes</label>
     </div></details>
@@ -307,6 +335,7 @@ footer a{color:var(--coin)}
     <details class="fbox" open><summary>Filters</summary><div class="filters">
       <label>Kind<select id="f-kind"><option value="all">All trade goods</option><option value="9">Herbs</option><option value="7">Ore, stone, bars</option><option value="5">Cloth</option><option value="6">Leather and hides</option><option value="10">Elemental</option><option value="12">Enchanting</option><option value="11">Gems and other</option><option value="8">Meat</option></select></label>
       <label>Min sold per day<input type="number" id="f-fsold" value="10" min="0" step="5"></label>
+      <label>Min sale rate %<input type="number" id="f-frate" value="0" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-farm"></div></div>
     <p class="note">Where: spawn zones from original Classic. WoW Forever's world may differ, so check in game.</p>
@@ -318,6 +347,7 @@ footer a{color:var(--coin)}
     <details class="fbox" open><summary>Filters</summary><div class="filters">
       <label>Profession<select id="f-prof2"><option value="all">All</option></select></label>
       <label>Min product sold per day<input type="number" id="f-csold" value="1" min="0" step="0.5"></label>
+      <label>Min sale rate %<input type="number" id="f-crate" value="0" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
       <label class="chk"><input type="checkbox" id="f-priced" checked> Only recipes with every reagent priced</label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-craft"></div></div>
@@ -330,8 +360,16 @@ footer a{color:var(--coin)}
       <label>Min profit (gold)<input type="number" id="f-rprof" value="2" min="0" step="1"></label>
       <label>Min units listed where you sell<input type="number" id="f-rqty" value="5" min="1" step="1"></label>
       <label>Min sold per day<input type="number" id="f-rsold" value="1" min="0" step="0.5"></label>
+      <label>Min sale rate %<input type="number" id="f-rrate" value="0" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-routes"></div></div>
+  </section>
+
+  <section id="v-watch" hidden>
+    <div class="vh"><div><h2>Watchlist</h2><p>Set a buy price and a sell price for any item. You'll get an alert when its lowest buyout crosses either one.</p></div></div>
+    <div class="npanel"><p id="nText">Alerts show here while the app is open. Turn on notifications to get them as pop-ups even when this tab is in the background.</p><button type="button" id="nBtn">Turn on notifications</button></div>
+    <div class="tbl"><div class="scroll" id="t-watch"></div></div>
+    <p class="note" id="wNote">Prices are checked whenever Blizzard publishes new ones, about once an hour, while the app is open. Alerts use your current realm and faction.</p>
   </section>
 
   <section id="v-how" hidden>
@@ -339,7 +377,7 @@ footer a{color:var(--coin)}
     <div class="how">
       <div><h3>House cut</h3><p>Alliance and Horde houses keep 5% of a sale, Blackwater keeps 15%. Every profit here is after the cut. Deposits aren't counted: they're 5–60% of vendor value on faction houses and 25–300% on Blackwater, and lost if the item doesn't sell.</p></div>
       <div><h3>Prices</h3><p>Lowest buyout is the single cheapest unit. Market value is the average of the cheapest 15% of units listed. Median is the middle listing. Usual price is the median of the last 7 days' market value in your house.</p></div>
-      <div><h3>Sold per day and sale rate</h3><p>From TSM's region data: roughly how many units of an item sell per day in one house, and what share of auctions sell. Under 1 a day means you may wait days to sell.</p></div>
+      <div><h3>Sold per day and sale rate</h3><p>From TSM's region data: roughly how many units of an item sell per day in one house, and what share of auctions sell. Sale rate is shown green at 30% or more and red under 10%. Under 1 sold a day or a low sale rate means you may relist many times before it sells.</p></div>
       <div><h3>Freshness</h3><p>Blizzard publishes each house about once an hour. The app reloads every hour while open, or when you press refresh. Prices move fast in a new game, so check in game before you buy big.</p></div>
       <div><h3>Flip safely</h3><p>Prefer items with several sales a day and a sale rate over 30%. Don't buy more than a day or two of sales. A deep discount on a falling item (red 24h change) may be the new price, not a bargain.</p></div>
       <div><h3>Where to get it</h3><p>Crafting, gathering and vendor prices come from the price service. Drops, vendors and quests link to ForeverDB. Farm zones are from original Classic and may differ in Forever.</p></div>
@@ -349,6 +387,8 @@ footer a{color:var(--coin)}
 </main>
 
 <footer><div class="wrap">Prices: <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>, from Blizzard's auction data. Drop, vendor and quest details link to <a href="https://foreverdb.net">ForeverDB</a>. Not affiliated with Blizzard.</div></footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="dlg"><div class="dh"><div class="it" id="dTitle"></div><button type="button" id="dClose">Close</button></div><div class="db" id="dBody"></div></dialog>
 
@@ -457,6 +497,7 @@ async function loadAll(force){
     const it=S.items[`${S.region}-${S.set}-${S.faction}`];
     setStatus(S.ready=`Prices updated ${ago(it.ts)} · ${it.rows.length.toLocaleString()} items listed`,1);updateChip();
     render();
+    checkAlerts();
   }catch(e){if(my===ver)setStatus('Could not load prices: '+e.message,0)}
 }
 
@@ -473,13 +514,13 @@ function flips(o={}){
   const disc=(o.disc??20)/100,minP=(o.prof??1)*10000,minS=o.sold??1,bud=o.budget?o.budget*10000:Infinity,noGear=o.noGear;
   const out=[];
   for(const r of it.byId.values()){
-    if(!r.minp||(r.sold_per_day||0)<minS||r.minp>bud)continue;
+    if(!r.minp||(r.sold_per_day||0)<minS||r.minp>bud||(r.sale_rate||0)*100<(o.rate||0))continue;
     if(noGear&&isGear(r))continue;
     const u=hist().usual.get(r.id);if(!u)continue;
     const d=1-r.minp/u;if(d<disc)continue;
     const resell=Math.min(u,r.med||u),p=resell*(1-CUT[S.faction])-r.minp;
     if(p<minP)continue;
-    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:(r.sale_rate||0)*100,chg:r.chg24,qty:r.qty});
+    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:rateOf(r),chg:r.chg24,qty:r.qty});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -489,9 +530,9 @@ function farm(o={}){
   for(const r of it.byId.values()){
     if(r.cls!==7||!KIND[r.sub])continue;
     if(o.kind&&o.kind!=='all'&&r.sub!==+o.kind)continue;
-    if((r.sold_per_day||0)<(o.sold??10)||!r.mkt)continue;
+    if((r.sold_per_day||0)<(o.sold??10)||!r.mkt||(r.sale_rate||0)*100<(o.rate||0))continue;
     const u=usualOf(r.id,r);
-    out.push({r,id:r.id,kind:KIND[r.sub],mkt:r.mkt,trend:u?(r.mkt/u-1)*100:null,sold:r.sold_per_day,day:r.mkt*r.sold_per_day,qty:r.qty,where:ZONES[r.name]||''});
+    out.push({r,id:r.id,kind:KIND[r.sub],mkt:r.mkt,trend:u?(r.mkt/u-1)*100:null,sold:r.sold_per_day,rate:rateOf(r),day:r.mkt*r.sold_per_day,qty:r.qty,where:ZONES[r.name]||''});
   }
   return out.sort((a,b)=>b.mkt-a.mkt);
 }
@@ -502,7 +543,7 @@ function crafts(o={}){
     if(!x.product)continue;
     if(o.prof&&o.prof!=='all'&&x.profession!==o.prof)continue;
     const p=it.byId.get(x.product);if(!p||!p.mkt)continue;
-    if((p.sold_per_day||0)<(o.sold??1))continue;
+    if((p.sold_per_day||0)<(o.sold??1)||(p.sale_rate||0)*100<(o.rate||0))continue;
     let cost=0,unpriced=[],parts=[];
     for(const [rid,n] of x.reagents){
       const r=it.byId.get(rid);const c=r?(r.mkt||r.minp):null;
@@ -511,7 +552,7 @@ function crafts(o={}){
     }
     if(o.onlyPriced&&unpriced.length)continue;
     const u=usualOf(p.id,p);const sell=Math.min(p.mkt,u||p.mkt)*(x.qty||1)*cut;
-    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,parts:parts.join(', '),unpriced:unpriced.length});
+    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,rate:rateOf(p),parts:parts.join(', '),unpriced:unpriced.length});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -522,12 +563,12 @@ function routes(o={}){
   for(const [src,dst,fs,fd] of pairs){
     for(const r of src.byId.values()){
       if(!r.minp)continue;const d=dst.byId.get(r.id);if(!d||!d.mkt||d.qty<minQ)continue;
-      if((r.sold_per_day||0)<minS)continue;
+      if((r.sold_per_day||0)<minS||(r.sale_rate||0)*100<(o.rate||0))continue;
       // cap at the item's real average sale price so overpriced listings nobody buys don't count
       if(!r.avg_sale)continue;
       const sell=Math.min(d.mkt,d.med||d.mkt,r.avg_sale*1.1),p=sell*(1-CUT[fd])-r.minp;
       if(p<minP)continue;
-      out.push({r,id:r.id,from:FNAME[fs],to:FNAME[fd],buy:r.minp,sell,profit:p,roi:p/r.minp*100,dqty:d.qty,sold:r.sold_per_day});
+      out.push({r,id:r.id,from:FNAME[fs],to:FNAME[fd],buy:r.minp,sell,profit:p,roi:p/r.minp*100,dqty:d.qty,sold:r.sold_per_day,rate:rateOf(r)});
     }
   }
   return out.sort((a,b)=>b.profit-a.profit);
@@ -551,7 +592,7 @@ function renderPrices(){
   let rows;
   if(!q){rows=[...it.byId.values()].filter(r=>r.sold_per_day).sort((a,b)=>b.mkt*b.sold_per_day-a.mkt*a.sold_per_day).slice(0,60);}
   else rows=it.rows.filter(r=>r.name.toLowerCase().includes(q)||String(r.id)===q).sort((a,b)=>(b.sold_per_day||0)-(a.sold_per_day||0));
-  rows=rows.map(r=>({r,name:r.name,minp:r.minp,mkt:r.mkt,med:r.med,usual:usualOf(r.id,r),qty:r.qty,chg:r.chg24,sold:r.sold_per_day}));
+  rows=rows.map(r=>({r,name:r.name,minp:r.minp,mkt:r.mkt,med:r.med,usual:usualOf(r.id,r),qty:r.qty,chg:r.chg24,sold:r.sold_per_day,rate:rateOf(r)}));
   table('t-prices','prices',[
     {k:'name',l:q?'Item':'Item (most traded, until you search)',f:r=>itemCell(r.r)},
     {k:'minp',l:'Lowest buyout',f:r=>money(r.minp)},
@@ -560,12 +601,15 @@ function renderPrices(){
     {k:'qty',l:'Listed',f:r=>num(r.qty,0)},
     {k:'chg',l:'24h',f:r=>pct(r.chg)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+    {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
   ],rows,100);
 }
-function fOpts(){return {disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked}}
+const rateOf=r=>r?.sale_rate==null?null:r.sale_rate*100;
+const rateCell=v=>v==null?'—':`<span class="${v>=30?'up':v<10?'down':''}">${num(v,0)}%</span>`;
+function fOpts(){return {rate:+$('f-srate').value||0,disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked}}
 function renderFlips(){
   table('t-flips','flips',[
-    {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed · sale rate ${num(r.rate,0)}%`)},
+    {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed`)},
     {k:'buy',l:'Buy at',f:r=>money(r.buy)},
     {k:'usual',l:'Usual (7d)',f:r=>money(r.usual)},
     {k:'resell',l:'Relist at',f:r=>money(r.resell)},
@@ -573,6 +617,7 @@ function renderFlips(){
     {k:'disc',l:'Discount',f:r=>num(r.disc,0)+'%'},
     {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+    {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
     {k:'chg',l:'24h',f:r=>pct(r.chg)},
   ],flips(fOpts()));
 }
@@ -582,10 +627,11 @@ function renderFarm(){
     {k:'mkt',l:'Market value',f:r=>money(r.mkt)},
     {k:'trend',l:'vs 7d usual',f:r=>pct(r.trend)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold,0)},
+    {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
     {k:'day',l:'Gold traded/day',f:r=>money(r.day)},
     {k:'qty',l:'Listed',f:r=>num(r.qty,0)},
     {k:'where',l:'Where (Classic)',f:r=>`<small style="max-width:260px">${esc(r.where)||'—'}</small>`},
-  ],farm({kind:$('f-kind').value,sold:+$('f-fsold').value||0}));
+  ],farm({kind:$('f-kind').value,sold:+$('f-fsold').value||0,rate:+$('f-frate').value||0}));
   calc();
 }
 function pickFarm(r){S.farmSel=r;$('c-item').innerHTML=itemCell(r);calc();$('c-rate').focus()}
@@ -604,7 +650,8 @@ function renderCraft(){
     {k:'profit',l:'Profit',f:r=>`<b class="${r.profit>=0?'up':'down'}">${money(r.profit)}</b>`},
     {k:'margin',l:'Margin',f:r=>r.margin==null?'—':pct(r.margin)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
-  ],crafts({prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked}));
+    {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
+  ],crafts({rate:+$('f-crate').value||0,prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked}));
 }
 function renderRoutes(){
   table('t-routes','routes',[
@@ -615,7 +662,8 @@ function renderRoutes(){
     {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
     {k:'dqty',l:'Listed where sold',f:r=>num(r.dqty,0)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
-  ],routes({prof:+$('f-rprof').value||0,qty:+$('f-rqty').value||1,sold:+$('f-rsold').value||0}));
+    {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
+  ],routes({rate:+$('f-rrate').value||0,prof:+$('f-rprof').value||0,qty:+$('f-rqty').value||1,sold:+$('f-rsold').value||0}));
 }
 function renderBest(){
   const it=mine();if(!it)return;
@@ -654,6 +702,7 @@ async function openItem(r){
     <div><span>Listed / sold a day</span><b>${num(r.qty,0)} / ${num(r.sold_per_day)}</b></div>
     <div><span>Flip one now</span><b class="${resell*(1-cut)-r.minp>0?'up':'down'}">${money(resell*(1-cut)-r.minp)}</b></div>
   </div>
+  ${watchBox(r)}
   <h3 style="font-size:20px;margin:4px 0 8px">Where to get it</h3>${sourcesHTML(r)}
   <h3 style="font-size:20px;margin:4px 0 8px">Last 36 days in your ${FNAME[S.faction]} house</h3>
   <svg class="ch" id="chart" role="img" aria-label="Daily market value and lowest buyout"></svg>
@@ -661,6 +710,7 @@ async function openItem(r){
   <h3 style="font-size:20px;margin:14px 0 8px">Every house in ${S.region.toUpperCase()}</h3><div id="xh" class="scroll"><p class="note">Loading…</p></div>`;
   if(!d.open)d.showModal();
   drawChart(r.id);
+  bindWatchBox(r);
   vendorPrice(r);
   try{
     const x=await getJSON(`/item/${+r.id}?region=${S.region}`);
@@ -712,14 +762,14 @@ function drawChart(id){
 }
 
 // ---------- routing and events ----------
-const VIEWS=['best','prices','flips','farm','craft','routes','how'];
+const VIEWS=['best','prices','flips','farm','craft','routes','watch','how'];
 function view(){const v=location.hash.slice(1);return VIEWS.includes(v)?v:'best'}
 function render(){
   const v=view();
   VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
   document.querySelectorAll('a.nl').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!mine())return;
-  ({best:renderBest,prices:renderPrices,flips:renderFlips,farm:renderFarm,craft:renderCraft,routes:renderRoutes,how:()=>{}})[v]();
+  ({best:renderBest,prices:renderPrices,flips:renderFlips,farm:renderFarm,craft:renderCraft,routes:renderRoutes,watch:renderWatch,how:()=>{}})[v]();
 }
 addEventListener('hashchange',()=>{render();scrollTo({top:0})});
 $('region').value=S.region;$('faction').value=S.faction;
@@ -732,12 +782,114 @@ $('dBody').addEventListener('click',e=>{const a=e.target.closest('a[data-open]')
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderPrices,150)};
 // remembered filter inputs
-const FIL=['f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
+const FIL=['f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
 for(const id of FIL){const el=$(id);const sv=store.get(id,null);if(sv!=null){if(el.type==='checkbox')el.checked=sv;else el.value=sv}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{store.set(id,el.type==='checkbox'?el.checked:el.value);id==='c-rate'?calc():render()})}
 $('f-prof2').onchange=e=>{store.set('prof2',e.target.value);render()};
 // hourly auto refresh while open (Blizzard publishes about once an hour)
-setInterval(()=>{if(S.loadedAt&&Date.now()-S.loadedAt>60*60*1000&&!document.hidden)loadAll(true)},60*1000);
+// ---------- watchlist and price alerts ----------
+let WL=store.get('watch',[]);
+const saveWL=()=>store.set('watch',WL);
+const wFind=id=>WL.find(w=>w.id===id);
+const toCopper=g=>g===''||g==null||!isFinite(+g)||+g<=0?null:Math.round(+g*10000);
+const toGold=c=>c==null?'':+(c/10000).toFixed(2);
+function watchBox(r){
+  const w=wFind(r.id),u=usualOf(r.id,r);
+  return `<div class="wbox" data-stop>
+    <button type="button" class="wbtn" id="wBtn" aria-pressed="${!!w}"><svg class="i"><use href="#i-star"/></svg>${w?'Watching':'Watch'}</button>
+    <label>Alert when it drops to (gold)<input type="number" id="wBelow" min="0" step="0.01" placeholder="${u?toGold(u*.85):'e.g. 10'}" value="${w?toGold(w.below):''}"></label>
+    <label>Alert when it rises to (gold)<input type="number" id="wAbove" min="0" step="0.01" placeholder="${u?toGold(u*1.2):'e.g. 20'}" value="${w?toGold(w.above):''}"></label>
+    <p class="note">Leave a box empty for no alert on that side. Uses the lowest buyout in your ${FNAME[S.faction]} house.</p>
+  </div>`;
+}
+function bindWatchBox(r){
+  const b=$('wBtn'),lo=$('wBelow'),hi=$('wAbove');if(!b)return;
+  const save=()=>{let w=wFind(r.id);if(!w){w={id:r.id,name:r.name,icon:r.icon,q:r.q,fired:{}};WL.push(w)}w.below=toCopper(lo.value);w.above=toCopper(hi.value);w.fired={};saveWL();b.setAttribute('aria-pressed','true');b.lastChild.textContent='Watching';checkAlerts();if(view()==='watch')renderWatch()};
+  b.onclick=()=>{if(wFind(r.id)){WL=WL.filter(w=>w.id!==r.id);saveWL();b.setAttribute('aria-pressed','false');b.lastChild.textContent='Watch';lo.value='';hi.value='';checkAlerts();if(view()==='watch')renderWatch()}else{if(!lo.value&&lo.placeholder&&!hi.value)lo.value=lo.placeholder;save()}};
+  lo.onchange=save;hi.onchange=save;
+}
+function wState(w){
+  const r=mine()?.byId.get(w.id),p=r?.minp;
+  if(!p)return {r,p:null,k:'none'};
+  if(w.below&&p<=w.below)return {r,p,k:'below'};
+  if(w.above&&p>=w.above)return {r,p,k:'above'};
+  return {r,p,k:'wait'};
+}
+function checkAlerts(){
+  if(!mine())return;
+  let hits=0;const fresh=[];
+  for(const w of WL){
+    const st=wState(w);w.fired=w.fired||{};
+    for(const k of ['below','above']){
+      if(st.k===k){hits++;if(!w.fired[k]){w.fired[k]=Date.now();fresh.push({w,st,k})}}
+      else w.fired[k]=0;
+    }
+  }
+  saveWL();
+  document.querySelectorAll('.wb').forEach(b=>{b.textContent=hits;b.hidden=!hits});
+  for(const {w,st,k} of fresh){
+    const title=k==='below'?`Buy: ${w.name} is ${moneyText(st.p)}`:`Sell: ${w.name} is ${moneyText(st.p)}`;
+    const body=k==='below'?`At or under your ${moneyText(w.below)} buy price in your ${FNAME[S.faction]} house.`:`At or over your ${moneyText(w.above)} sell price in your ${FNAME[S.faction]} house.`;
+    alertOut(title,body,w.id);
+  }
+  S.checkedAt=Date.now();
+}
+let toastT;
+function alertOut(title,body,id){
+  const t=$('toast'),host=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==host)host.appendChild(t);t.innerHTML=`<svg class="i"><use href="#i-bell"/></svg><div><b>${esc(title)}</b><br>${esc(body)}</div>`;t.hidden=false;
+  t.onclick=()=>{t.hidden=true;location.hash='watch'};clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},12000);
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'ah-'+id,data:{url:'./#watch'}};
+  (navigator.serviceWorker?navigator.serviceWorker.getRegistration():Promise.resolve(null))
+    .then(reg=>reg?reg.showNotification(title,opt):new Notification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});
+}
+function renderWatch(){
+  nState();
+  if(!WL.length){$('t-watch').innerHTML='<div class="empty">Nothing on your watchlist yet. Open any item (search at the top, or tap one in any list) and press Watch.</div>';return}
+  const rows=WL.map(w=>{const st=wState(w),r=st.r||{id:w.id,name:w.name,icon:w.icon,q:w.q};return {w,r,name:w.name,p:st.p,k:st.k,usual:usualOf(w.id,st.r),chg:st.r?.chg24,below:w.below,above:w.above}});
+  const pill=k=>k==='below'?'<span class="pill buy">Buy now</span>':k==='above'?'<span class="pill sell">Sell now</span>':k==='none'?'<span class="pill">Not listed</span>':'<span class="pill">Waiting</span>';
+  table('t-watch','watch',[
+    {k:'name',l:'Item',f:x=>itemCell(x.r)},
+    {k:'p',l:'Lowest buyout',f:x=>money(x.p)},
+    {k:'usual',l:'Usual (7d)',f:x=>money(x.usual)},
+    {k:'chg',l:'24h',f:x=>pct(x.chg)},
+    {k:'below',l:'Buy at or under (g)',f:x=>`<span data-stop><input class="tin" type="number" min="0" step="0.01" data-w="${+x.w.id}" data-k="below" value="${toGold(x.below)}" aria-label="Buy alert price in gold"></span>`},
+    {k:'above',l:'Sell at or over (g)',f:x=>`<span data-stop><input class="tin" type="number" min="0" step="0.01" data-w="${+x.w.id}" data-k="above" value="${toGold(x.above)}" aria-label="Sell alert price in gold"></span>`},
+    {k:'k',l:'Status',f:x=>pill(x.k)},
+    {k:'rm',l:'',f:x=>`<span data-stop><button type="button" class="rm" data-rm="${+x.w.id}">Remove</button></span>`},
+  ],rows,500);
+  const checked=S.checkedAt?new Date(S.checkedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  $('wNote').textContent=`Prices are checked whenever Blizzard publishes new ones, about once an hour, while the app is open${checked?` (last check ${checked})`:''}. Alerts use your current realm and faction.`;
+}
+$('t-watch').addEventListener('change',e=>{const i=e.target.closest('input[data-w]');if(!i)return;const w=wFind(+i.dataset.w);if(!w)return;w[i.dataset.k]=toCopper(i.value);w.fired={};saveWL();checkAlerts();renderWatch()});
+$('t-watch').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(!b)return;WL=WL.filter(w=>w.id!==+b.dataset.rm);saveWL();checkAlerts();renderWatch()});
+function nState(){
+  const t=$('nText'),b=$('nBtn');
+  if(!('Notification' in window)){t.textContent='This browser can\'t show pop-up notifications, so alerts appear inside the app while it\'s open. On iPhone, add the app to your home screen first.';b.hidden=true;return}
+  if(Notification.permission==='granted'){t.textContent='Notifications are on. You\'ll get a pop-up when a watched item crosses your price, as long as the app is open (it can be in the background).';b.hidden=true;return}
+  if(Notification.permission==='denied'){t.textContent='Notifications are blocked for this site. Allow them in your browser\'s site settings to get pop-ups; alerts still show inside the app.';b.hidden=true;return}
+  b.hidden=false;
+}
+$('nBtn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}nState();if(Notification.permission==='granted')alertOut('Notifications are on','You\'ll be alerted here when a watched item crosses your price.','test')};
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// look for newly published prices every 10 minutes; reload only the two houses' prices when Blizzard has published
+async function poll(){
+  if(!S.loadedAt||inflight)return;
+  try{
+    const h=await getJSON(`/houses?region=${S.region}`);
+    const set=h.sets.find(x=>x.set===S.set),cur=mine();
+    if(!set||!cur||set.updated<=cur.ts){setStatus(S.ready,1);return}
+    S.houses[S.region]=h;
+    delete S.items[`${S.region}-${S.set}-${S.faction}`];delete S.items[`${S.region}-${S.set}-neutral`];
+    await Promise.all([loadItems(S.faction),loadItems('neutral')]);
+    const it=mine();S.loadedAt=Date.now();
+    setStatus(S.ready=`Prices updated ${ago(it.ts)} · ${it.rows.length.toLocaleString()} items listed`,1);
+    if(!$('dlg').open)render();
+    checkAlerts();
+  }catch(e){}
+}
+setInterval(poll,10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.loadedAt&&Date.now()-S.loadedAt>15*60*1000)poll()});
 
 // ---------- realm picker, global search, phone tweaks ----------
 function updateChip(){const o=$('set').selectedOptions[0];$('chipT').textContent=`${S.region.toUpperCase()} · ${o?o.textContent:''} · ${FNAME[S.faction]}`}
