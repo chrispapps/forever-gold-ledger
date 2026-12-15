@@ -363,12 +363,13 @@ footer a{color:var(--coin)}
 
   <section id="v-craft" hidden>
     <div class="vh"><div><h2>Crafting</h2><p>Buy the reagents, craft, sell the result.</p></div></div>
-    <details class="exp"><summary>How it's worked out</summary><p>Reagent cost uses market value in your house. The product sells at the lower of its market value and its 7-day usual price, less the 5% cut. Reagents nobody lists (vials, thread, flux) come from vendors and aren't counted. Some crafts, such as Mooncloth and transmutes, have a cooldown, so you can only make a few a day.</p></details>
+    <details class="exp"><summary>How it's worked out</summary><p>Reagent cost uses market value in your house (the average of the cheapest listings). You list the product 1c under the cheapest listing, or under the next one if the cheapest is a bargain likely to be bought first, and never above its 7-day usual price; profit takes off the house cut. Reagents nobody lists aren't counted: vendor goods such as vials and thread, and raid or bound materials you have to gather yourself. Crafts marked Cooldown (Mooncloth, transmutes, salt) can only be made every few days. The recipe's price is shown when it's on the auction house.</p></details>
     <details class="fbox" open><summary>Filters</summary><div class="filters">
       <label>Profession<select id="f-prof2"><option value="all">All</option></select></label>
       <label>Min product sold per day<input type="number" id="f-csold" value="1" min="0" step="0.5"></label>
       <label>Min sale rate %<input type="number" id="f-crate" value="0" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
       <label class="chk"><input type="checkbox" id="f-priced" checked> Only recipes with every reagent priced</label>
+      <label class="chk"><input type="checkbox" id="f-nocd"> Hide crafts with a cooldown</label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-craft"></div></div>
   </section>
@@ -579,15 +580,17 @@ function crafts(o={}){
     if(o.prof&&o.prof!=='all'&&x.profession!==o.prof)continue;
     const p=it.byId.get(x.product);if(!p||!p.mkt)continue;
     if((p.sold_per_day||0)<(o.sold??1)||(p.sale_rate||0)*100<(o.rate||0))continue;
-    let cost=0,unpriced=[],parts=[];
+    let cost=0,unpriced=[],parts=[],short=[];
     for(const [rid,n] of x.reagents){
       const r=it.byId.get(rid);const c=r?(r.mkt||r.minp):null;
-      if(c){cost+=c*n;parts.push(`${n}× ${esc(r.name)}`)}
-      else{unpriced.push(rid);parts.push(`${n}× ${esc(VENDOR[rid]||'item '+rid)} (vendor?)`)}
+      if(c){cost+=c*n;parts.push(`${n}× ${esc(r.name)}`);if(r.qty<n)short.push(r.name)}
+      else{unpriced.push(rid);parts.push(`${n}× ${VENDOR[rid]?esc(VENDOR[rid])+' (from vendors)':`<a href="https://foreverdb.net/item/${rid}" target="_blank" rel="noopener" data-stop>item ${rid}</a> (not on the auction house)`}`)}
     }
     if(o.onlyPriced&&unpriced.length)continue;
-    const u=usualOf(p.id,p);const sell=Math.min(p.mkt,u||p.mkt)*(x.qty||1)*cut;
-    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,net:afterFees(sell-cost,p.sale_rate,depOf(p.id,S.faction)==null?null:depOf(p.id,S.faction)*(x.qty||1)),margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,rate:rateOf(p),parts:parts.join(', '),unpriced:unpriced.length});
+    if(o.noCd&&COOLDOWN(x))continue;
+    const u=usualOf(p.id,p),each=Math.min(listPrice(p).post||p.mkt,u||Infinity),q=x.qty||1,sell=each*q*cut;
+    const rp=(x.taught_by||[]).map(i=>it.byId.get(i)).find(z=>z&&z.minp);
+    out.push({r:p,id:p.id,rec:x,each,cd:COOLDOWN(x),short,recipe:rp?{name:rp.name,price:rp.minp}:null,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,net:afterFees(sell-cost,p.sale_rate,depOf(p.id,S.faction)==null?null:depOf(p.id,S.faction)*(x.qty||1)),margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,rate:rateOf(p),parts:parts.join(', '),unpriced:unpriced.length});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -695,15 +698,16 @@ function calc(){
 }
 function renderCraft(){
   table('t-craft','craft',[
-    {k:'name',l:'Craft',f:r=>itemCell(r.r,`${esc(r.prof)}${r.rec.qty>1?` · makes ${r.rec.qty}`:''} · ${r.parts}`)},
-    {k:'cost',l:'Reagent cost',f:r=>money(r.cost)+(r.unpriced?'<small>+ vendor items</small>':'')},
+    {k:'name',l:'Craft',f:r=>itemCell(r.r,`${r.cd?'<b class="down">Cooldown: a few per week</b> · ':''}${esc(r.prof)}${r.rec.qty>1?` · makes ${r.rec.qty}`:''} · ${r.parts}${r.short.length?` · <b class="down">only a few ${esc(r.short.join(', '))} listed</b>`:''}${r.recipe?` · recipe ${money(r.recipe.price)} on the auction house`:''}`)},
+    {k:'cost',l:'Reagent cost',f:r=>money(r.cost)+(r.unpriced?'<small>+ reagents not counted</small>':'')},
+    {k:'each',l:'List each at',f:r=>money(r.each)},
     {k:'sell',l:'Sells for (after cut)',f:r=>money(r.sell)},
     {k:'profit',l:'Profit',f:r=>`<b class="${r.profit>=0?'up':'down'}">${money(r.profit)}</b>`},
     {k:'margin',l:'Margin',f:r=>r.margin==null?'—':pct(r.margin)},
     {k:'net',l:'After relist fees',f:r=>netCell(r.net)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
     {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
-  ],crafts({rate:+$('f-crate').value||0,prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked}));
+  ],crafts({rate:+$('f-crate').value||0,prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked,noCd:$('f-nocd').checked}));
 }
 function renderRoutes(){
   table('t-routes','routes',[
@@ -722,7 +726,7 @@ function renderBest(){
   const it=mine();if(!it)return;
   const fl=flips({disc:20,prof:1,sold:2,noGear:false}).filter(x=>x.rate>=25);
   const fa=farm({sold:25}).sort((a,b)=>b.mkt-a.mkt);
-  const cr=crafts({sold:2,onlyPriced:true}).filter(x=>x.profit>0);
+  const cr=crafts({sold:2,onlyPriced:true,noCd:true}).filter(x=>x.profit>0);
   const ro=routes({prof:2,qty:5,sold:1});
   const top=fl[0];
   $('heroMain').innerHTML=top?`<div class="k">Best flip in your ${FNAME[S.faction]} house right now</div><h2>${itemCell(top.r)}</h2>
@@ -766,6 +770,15 @@ function relistOf(r){
   const c=[u,r.med,nx!=null?nx-1:null].filter(x=>x>0);
   return c.length?Math.min(...c):null;
 }
+// What a seller lists at: 1c under the cheapest listing, or under the next one when the cheapest is a
+// bargain (more than 10% below it) that will probably be bought first.
+function listPrice(r){
+  const nx=tk()?.ask2.get(r.id),bargain=!!(r.minp&&nx&&r.minp<nx*.9);
+  const base=r.minp?(bargain?nx:r.minp):(r.mkt||usualOf(r.id,r)||0);
+  return {post:base?Math.max(1,base-1):null,bargain,nx};
+}
+// Crafts you can only make every few days
+const COOLDOWN=x=>/^Transmute:/.test(x.name)||[14342,15409].includes(x.product);
 function afterFees(p,sr,dep){if(dep==null||!sr)return null;return p-(1/sr-1)*dep}
 const netCell=v=>v==null?'—':`<b class="${v>0?'up':'down'}">${money(v)}</b>`;
 function riskOf(r){
@@ -807,8 +820,7 @@ function vflips(o={}){
   return out.sort((a,b)=>b.profit-a.profit);
 }
 function sellPlan(r){
-  const u=usualOf(r.id,r),nx=tk()?.ask2.get(r.id),bargain=r.minp&&nx&&r.minp<nx*.9;
-  const base=r.minp?(bargain?nx:r.minp):(r.mkt||u||0),post=base?Math.max(1,base-1):null;
+  const u=usualOf(r.id,r),{post,bargain,nx}=listPrice(r);
   const cut=CUT[S.faction],net=post?post*(1-cut):null,dep=depOf(r.id,S.faction),sr=r.sale_rate,v=vendorOf(r.id),vol=tk()?.vol.get(r.id);
   const relists=sr?1/sr:null;
   let h=`<div class="kpis">
@@ -960,7 +972,7 @@ $('dBody').addEventListener('click',e=>{const a=e.target.closest('a[data-open]')
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderPrices,150)};
 // remembered filter inputs
-const FIL=['f-vprof','f-risk','f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
+const FIL=['f-vprof','f-risk','f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-nocd','f-rprof','f-rqty','f-rsold','c-rate'];
 for(const id of FIL){const el=$(id);const sv=store.get(id,null);if(sv!=null){if(el.type==='checkbox')el.checked=sv;else el.value=sv}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{store.set(id,el.type==='checkbox'?el.checked:el.value);id==='c-rate'?calc():render()})}
 $('f-prof2').onchange=e=>{store.set('prof2',e.target.value);render()};
