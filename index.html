@@ -190,6 +190,19 @@ dialog::backdrop{background:#12060ccc;backdrop-filter:blur(2px)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:60;display:flex;gap:12px;align-items:center;max-width:min(560px,94vw);background:var(--band);color:var(--bandink);border:1px solid #6d2a4a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px #0008;cursor:pointer}
 .toast[hidden]{display:none}
 .toast b{color:var(--coin)}
+.pill.lo{background:light-dark(#d5f2ec,#0f3a34);color:var(--up)}.pill.md{background:light-dark(#fbe3c2,#4a3210);color:var(--gold)}.pill.hi{background:light-dark(#fadad6,#4a1714);color:var(--down)}
+.warn{background:light-dark(#fbe3c2,#3d2a0c);border:1px solid light-dark(#efc98f,#6b4a14);border-radius:12px;padding:10px 14px;margin-top:10px}
+.hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:110px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 0}
+.hrs i{display:block;border-radius:4px 4px 0 0;background:var(--line);min-height:3px}
+.hrs i.lo{background:var(--up)}.hrs i.hi{background:var(--gold)}
+.hrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--mute);padding:4px 10px 0}
+.calcx{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.calcx input{width:120px}
+.calcx .res{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.calcx .res div{background:var(--panel2);border-radius:10px;padding:8px 10px}.calcx .res span{display:block;font-size:13px;color:var(--mute)}
+.guide h3{font-size:21px;margin-bottom:6px}
+.gsec{font-size:clamp(24px,3vw,32px);margin:26px 0 12px}
+.how ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 .db{padding:16px 18px 22px}
 .db h3{font-size:21px;margin:18px 0 10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -254,6 +267,7 @@ footer a{color:var(--coin)}
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-vend" viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9h16v11H4zM9 20v-6h6v6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></symbol>
 </svg>
@@ -271,7 +285,7 @@ footer a{color:var(--coin)}
     </div>
     <button type="button" class="chip" id="chip" aria-label="Change realm"><svg class="i"><use href="#i-pin"/></svg><span id="chipT">EU · PvE · Alliance</span><small>change</small></button>
     <button type="button" class="ib" id="refresh" aria-label="Refresh prices" title="Refresh prices"><svg class="i"><use href="#i-refresh"/></svg></button>
-    <a class="ib" href="#how" aria-label="How it works" title="How it works"><svg class="i"><use href="#i-how"/></svg></a>
+    <a class="ib" href="#how" aria-label="Guide" title="Gold-making guide"><svg class="i"><use href="#i-how"/></svg></a>
   </div>
   <nav class="wrap tabs" aria-label="Sections">
     <a class="nl" href="#best"><svg class="i"><use href="#i-best"/></svg>Best right now</a>
@@ -312,16 +326,19 @@ footer a{color:var(--coin)}
 
   <section id="v-flips" hidden>
     <div class="vh"><div><h2>Flips</h2><p>Listings well under their usual price. Buy, relist, keep the difference.</p></div></div>
-    <details class="exp"><summary>How it's worked out</summary><p>Usual price is the median market value of the last 7 days in your house. You relist at the lower of that and today's median listing, and profit takes off the 5% house cut.</p></details>
+    <details class="exp"><summary>How it's worked out</summary><p>Usual price is the median market value of the last 7 days in your house. You relist at the lower of that and today's median listing, and profit takes off the 5% house cut. "After relist fees" also takes off the deposits you'd expect to lose relisting until it sells (24-hour listings, from its sale rate). Risk weighs the sale rate, how much the price swung over 14 days, today's change and how often it sells.</p></details>
     <details class="fbox" open><summary>Filters</summary><div class="filters">
       <label>Min discount %<input type="number" id="f-disc" value="20" min="0" max="95" step="5"></label>
       <label>Min profit (gold)<input type="number" id="f-prof" value="1" min="0" step="1"></label>
       <label>Min sold per day<input type="number" id="f-sold" value="1" min="0" step="0.5"></label>
       <label>Min sale rate %<input type="number" id="f-srate" value="20" min="0" max="100" step="5" title="Share of auctions that actually sell (TSM region data)"></label>
       <label>Max buy price (gold)<input type="number" id="f-budget" value="" min="0" step="10" placeholder="any"></label>
+      <label>Max risk<select id="f-risk"><option value="any">Any</option><option value="med">Medium or low</option><option value="low">Low only</option></select></label>
       <label class="chk"><input type="checkbox" id="f-gear"> Hide gear and recipes</label>
     </div></details>
     <div class="tbl"><div class="scroll" id="t-flips"></div></div>
+    <div class="vh" style="margin-top:30px"><div><h2 style="font-size:clamp(24px,3vw,32px)">Vendor flips</h2><p>Listings cheaper than what any vendor pays. Buy, then sell straight to a vendor: no cut, no deposit, no waiting. Usually small, and they go fast. For a big one, buy a single unit and sell it to a vendor before buying the rest, in case the game pays less than its data says.</p></div></div>
+    <div class="tbl"><div class="scroll" id="t-vflips"></div></div>
   </section>
 
   <section id="v-farm" hidden>
@@ -373,20 +390,33 @@ footer a{color:var(--coin)}
   </section>
 
   <section id="v-how" hidden>
-    <div class="vh"><div><h2>How the numbers work</h2><p>Everything the app assumes, in one place.</p></div></div>
+    <div class="vh"><div><h2>Gold-making guide</h2><p>How to use each strategy well, what eats your profit, and how the numbers are worked out.</p></div></div>
+    <h3 class="gsec">Playbook</h3>
+    <div class="how guide">
+      <div><h3>Flipping</h3><p>Buy listings well under the usual price and relist near it.</p><ul><li>Stick to Low or Medium risk and a sale rate over 30%.</li><li>Buy no more than one or two days of sales (see Sold/day).</li><li>Use "After relist fees", not raw profit: it counts the deposits you'll lose relisting.</li><li>Skip items down 15% or more today: the drop may be the new price.</li></ul></div>
+      <div><h3>Vendor flips</h3><p>The only risk-free money on the auction house.</p><ul><li>Anything listed under its vendor price is free gold: buy it and sell it to any vendor.</li><li>Check the Vendor flips list on the Flips tab a few times a day; they get sniped fast.</li></ul></div>
+      <div><h3>Crafting</h3><p>Turn cheap reagents into products that sell.</p><ul><li>Pick recipes whose product sells several times a day, not just the biggest profit.</li><li>Buy reagents in their cheap hours (each item's sheet shows when).</li><li>Transmutes and Mooncloth have cooldowns: craft them every time they're ready.</li><li>Check vendor reagents (vials, thread, flux) yourself; they aren't counted.</li></ul></div>
+      <div><h3>Farming</h3><p>Gold per hour is units per hour times the price after the cut.</p><ul><li>Use the Farming calculator with your real gather rate.</li><li>Prefer materials that sell 25 or more a day so you can sell a whole session's haul.</li><li>Sell over several days instead of dumping everything at once.</li></ul></div>
+      <div><h3>Trade routes</h3><p>Move goods between your faction house and Blackwater.</p><ul><li>Blackwater keeps 15% and charges deposits five times higher, so the gap must be big.</li><li>Its markets are thin: sell a few at a time.</li></ul></div>
+      <div><h3>Timing</h3><p>Prices follow the daily rhythm of players.</p><ul><li>Each item's sheet shows its cheapest and priciest hours over the last week.</li><li>Raid consumables (flasks, elixirs, potions) generally sell best in the day or two before raid nights.</li><li>Farmers tend to post most in the evening and at weekends, so materials are often cheaper then.</li></ul></div>
+      <div><h3>Watchlist</h3><p>Let the app watch prices for you.</p><ul><li>Watch the items you farm, craft or flip often, with a buy price and a sell price.</li><li>Turn on notifications and keep the app open in the background.</li></ul></div>
+      <div><h3>Black Market ceiling</h3><p>A Black Market vendor, Mister Graphed, sells some rare materials at a fixed price, which caps how high those can go. ForeverDB lists Black Lotus there at 50g. Never pay more than the Black Market price.</p></div>
+      <div><h3>Protect your gold</h3><ul><li>Keep most of your gold free; don't sink it all into one item.</li><li>Undercut by 1c, not by large amounts: big undercuts drag the whole market down.</li><li>Cancel and repost only when you're undercut by a lot; each repost costs a deposit.</li><li>Buying gold for money is against Blizzard's rules and gets accounts banned.</li></ul></div>
+    </div>
+    <h3 class="gsec">How the numbers work</h3>
     <div class="how">
-      <div><h3>House cut</h3><p>Alliance and Horde houses keep 5% of a sale, Blackwater keeps 15%. Every profit here is after the cut. Deposits aren't counted: they're 5–60% of vendor value on faction houses and 25–300% on Blackwater, and lost if the item doesn't sell.</p></div>
+      <div><h3>House cut and deposits</h3><p>Alliance and Horde houses keep 5% of a sale, Blackwater keeps 15%. Deposits are 5%, 20% or 60% of the vendor price on faction houses for 12, 24 or 48 hour listings, and 25%, 100% or 300% on Blackwater. You get the deposit back if it sells and lose it if it doesn't.</p></div>
+      <div><h3>After relist fees</h3><p>Profit after the cut, minus the deposits you'd expect to lose relisting a 24-hour listing until it sells. With a 25% sale rate you expect 4 listings, so 3 lost deposits.</p></div>
+      <div><h3>Risk</h3><p>Low, Medium or High, from the sale rate, how much the daily price swung over 14 days, a big drop today, and whether it sells at least once a day.</p></div>
       <div><h3>Prices</h3><p>Lowest buyout is the single cheapest unit. Market value is the average of the cheapest 15% of units listed. Median is the middle listing. Usual price is the median of the last 7 days' market value in your house.</p></div>
-      <div><h3>Sold per day and sale rate</h3><p>From TSM's region data: roughly how many units of an item sell per day in one house, and what share of auctions sell. Sale rate is shown green at 30% or more and red under 10%. Under 1 sold a day or a low sale rate means you may relist many times before it sells.</p></div>
-      <div><h3>Freshness</h3><p>Blizzard publishes each house about once an hour. The app reloads every hour while open, or when you press refresh. Prices move fast in a new game, so check in game before you buy big.</p></div>
-      <div><h3>Flip safely</h3><p>Prefer items with several sales a day and a sale rate over 30%. Don't buy more than a day or two of sales. A deep discount on a falling item (red 24h change) may be the new price, not a bargain.</p></div>
-      <div><h3>Where to get it</h3><p>Crafting, gathering and vendor prices come from the price service. Drops, vendors and quests link to ForeverDB. Farm zones are from original Classic and may differ in Forever.</p></div>
-      <div><h3>Buying gold</h3><p>Buying gold for money is against Blizzard's rules and gets accounts banned. Everything here is in-game play.</p></div>
+      <div><h3>Sold per day and sale rate</h3><p>From TSM's region data: roughly how many units of an item sell per day in one house, and what share of auctions sell. Sale rate shows green at 30% or more and red under 10%. "Sold here, last 24 h" is auctionhouse.tk.gg's estimate for your house.</p></div>
+      <div><h3>Freshness</h3><p>Blizzard publishes each house about once an hour. The app checks every 10 minutes and reloads prices when there are new ones. Prices move fast in a new game, so check in game before you buy big.</p></div>
+      <div><h3>Where to get it</h3><p>Crafting, gathering and vendor prices come from the price services. Drops, vendors and quests link to ForeverDB. Farm zones are from original Classic and may differ in Forever.</p></div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap">Prices: <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>, from Blizzard's auction data. Drop, vendor and quest details link to <a href="https://foreverdb.net">ForeverDB</a>. Not affiliated with Blizzard.</div></footer>
+<footer><div class="wrap">Prices: <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>, from Blizzard's auction data. Vendor prices and 24-hour sales estimates: <a href="https://auctionhouse.tk.gg/">auctionhouse.tk.gg</a>. Drop, vendor and quest details link to <a href="https://foreverdb.net">ForeverDB</a>. Not affiliated with Blizzard.</div></footer>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -445,7 +475,7 @@ let inflight=0,doneBytes=0;
 async function getJSON(path){
   inflight++;
   try{
-    const res=await fetch(API+path);
+    const res=await fetch(/^https:/.test(path)?path:API+path);
     if(res.status===429)throw new Error('Rate limited by the price service. Wait a minute and press Refresh.');
     if(!res.ok)throw new Error(`Price service answered ${res.status}`);
     const rd=res.body.getReader();const parts=[];
@@ -498,6 +528,7 @@ async function loadAll(force){
     setStatus(S.ready=`Prices updated ${ago(it.ts)} · ${it.rows.length.toLocaleString()} items listed`,1);updateChip();
     render();
     checkAlerts();
+    loadTk().then(()=>{if(my===ver){render();setStatus(S.ready,1)}}).catch(()=>{if(my===ver){render();setStatus(S.ready,1)}});
   }catch(e){if(my===ver)setStatus('Could not load prices: '+e.message,0)}
 }
 
@@ -520,7 +551,8 @@ function flips(o={}){
     const d=1-r.minp/u;if(d<disc)continue;
     const resell=Math.min(u,r.med||u),p=resell*(1-CUT[S.faction])-r.minp;
     if(p<minP)continue;
-    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:rateOf(r),chg:r.chg24,qty:r.qty});
+    const rk=riskOf(r);if((o.risk==='low'&&rk.s>1)||(o.risk==='med'&&rk.s>3))continue;
+    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,net:afterFees(p,r.sale_rate,depOf(r.id,S.faction)),risk:rk,riskS:rk.s,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:rateOf(r),chg:r.chg24,qty:r.qty});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -552,7 +584,7 @@ function crafts(o={}){
     }
     if(o.onlyPriced&&unpriced.length)continue;
     const u=usualOf(p.id,p);const sell=Math.min(p.mkt,u||p.mkt)*(x.qty||1)*cut;
-    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,rate:rateOf(p),parts:parts.join(', '),unpriced:unpriced.length});
+    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,net:afterFees(sell-cost,p.sale_rate,depOf(p.id,S.faction)==null?null:depOf(p.id,S.faction)*(x.qty||1)),margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,rate:rateOf(p),parts:parts.join(', '),unpriced:unpriced.length});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -568,7 +600,7 @@ function routes(o={}){
       if(!r.avg_sale)continue;
       const sell=Math.min(d.mkt,d.med||d.mkt,r.avg_sale*1.1),p=sell*(1-CUT[fd])-r.minp;
       if(p<minP)continue;
-      out.push({r,id:r.id,from:FNAME[fs],to:FNAME[fd],buy:r.minp,sell,profit:p,roi:p/r.minp*100,dqty:d.qty,sold:r.sold_per_day,rate:rateOf(r)});
+      out.push({r,id:r.id,from:FNAME[fs],to:FNAME[fd],buy:r.minp,sell,profit:p,net:afterFees(p,r.sale_rate,depOf(r.id,fd)),roi:p/r.minp*100,dqty:d.qty,sold:r.sold_per_day,rate:rateOf(r)});
     }
   }
   return out.sort((a,b)=>b.profit-a.profit);
@@ -606,7 +638,7 @@ function renderPrices(){
 }
 const rateOf=r=>r?.sale_rate==null?null:r.sale_rate*100;
 const rateCell=v=>v==null?'—':`<span class="${v>=30?'up':v<10?'down':''}">${num(v,0)}%</span>`;
-function fOpts(){return {rate:+$('f-srate').value||0,disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked}}
+function fOpts(){return {rate:+$('f-srate').value||0,disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked,risk:$('f-risk').value}}
 function renderFlips(){
   table('t-flips','flips',[
     {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed`)},
@@ -614,12 +646,22 @@ function renderFlips(){
     {k:'usual',l:'Usual (7d)',f:r=>money(r.usual)},
     {k:'resell',l:'Relist at',f:r=>money(r.resell)},
     {k:'profit',l:'Profit after cut',f:r=>`<b class="up">${money(r.profit)}</b>`},
+    {k:'net',l:'After relist fees',f:r=>netCell(r.net)},
+    {k:'riskS',l:'Risk',f:r=>riskPill(r.risk)},
     {k:'disc',l:'Discount',f:r=>num(r.disc,0)+'%'},
     {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
     {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
     {k:'chg',l:'24h',f:r=>pct(r.chg)},
   ],flips(fOpts()));
+  if(!tk()){$('t-vflips').innerHTML=`<div class="empty">${S.tkErr?'Vendor prices could not load. Press refresh to try again.':'Loading vendor prices…'}</div>`;return}
+  table('t-vflips','vflips',[
+    {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed`)},
+    {k:'buy',l:'Buy at',f:r=>money(r.buy)},
+    {k:'vend',l:'Vendor pays',f:r=>money(r.vend)},
+    {k:'profit',l:'Profit each',f:r=>`<b class="up">${money(r.profit)}</b>`},
+    {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
+  ],vflips(),100);
 }
 function renderFarm(){
   table('t-farm','farm',[
@@ -649,6 +691,7 @@ function renderCraft(){
     {k:'sell',l:'Sells for (after cut)',f:r=>money(r.sell)},
     {k:'profit',l:'Profit',f:r=>`<b class="${r.profit>=0?'up':'down'}">${money(r.profit)}</b>`},
     {k:'margin',l:'Margin',f:r=>r.margin==null?'—':pct(r.margin)},
+    {k:'net',l:'After relist fees',f:r=>netCell(r.net)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
     {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
   ],crafts({rate:+$('f-crate').value||0,prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked}));
@@ -660,6 +703,7 @@ function renderRoutes(){
     {k:'sell',l:'Sell at',f:r=>money(r.sell)},
     {k:'profit',l:'Profit after cut',f:r=>`<b class="up">${money(r.profit)}</b>`},
     {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
+    {k:'net',l:'After relist fees',f:r=>netCell(r.net)},
     {k:'dqty',l:'Listed where sold',f:r=>num(r.dqty,0)},
     {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
     {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
@@ -674,19 +718,113 @@ function renderBest(){
   const top=fl[0];
   $('heroMain').innerHTML=top?`<div class="k">Best flip in your ${FNAME[S.faction]} house right now</div><h2>${itemCell(top.r)}</h2>
     <div class="num">${money(top.buy)} → ${money(top.resell)}</div>
-    <p>Buy the lowest listing, relist near its usual price and keep <b class="up">${money(top.profit)}</b> a unit after the 5% cut. It's ${num(top.disc,0)}% under its 7-day usual price, and about ${num(top.sold)} sell a day.</p>`
+    <p>Buy the lowest listing, relist near its usual price and keep <b class="up">${money(top.profit)}</b> a unit after the 5% cut. It's ${num(top.disc,0)}% under its 7-day usual price, about ${num(top.sold)} sell a day, and ${num(top.rate,0)}% of listings sell. Risk: ${esc(top.risk.l)}.</p>`
     :`<div class="k">No strong flips right now</div><h2>The market is tight</h2><p>Nothing liquid is 20% under its usual price. Try farming or crafting below.</p>`;
   const sumF=fl.slice(0,10).reduce((s,x)=>s+x.profit,0);
   $('heroSide').innerHTML=`<div class="stat"><span>Top 10 flips, buying one of each</span><b class="up">${money(sumF)}</b><span>profit after the cut · prices ${ago(it.ts)}</span></div>
     <div class="stats3"><a class="stat" href="#flips"><span>Flips</span><b>${fl.length}</b></a><a class="stat" href="#craft"><span>Good crafts</span><b>${cr.length}</b></a><a class="stat" href="#routes"><span>Routes</span><b>${ro.length}</b></a></div>`;
-  const card=(h,sub,list,f,href)=>`<div class="card"><div class="cardh"><span class="glyph"><svg class="i"><use href="#i-${href}"/></svg></span><div><h3>${h}</h3><p class="sub">${sub}</p></div></div><ol>${list.slice(0,6).map((x,i)=>`<li data-c="${href}" data-i="${i}" tabindex="0"><div class="n">${icon(x.r)}<span class="q${+x.r.q||1}">${esc(x.r.name)}</span></div>${f(x)}</li>`).join('')||'<li>Nothing right now</li>'}</ol><a class="more" href="#${href}">See all <svg class="i"><use href="#i-arrow"/></svg></a></div>`;
-  const lists={flips:fl,farm:fa,craft:cr,routes:ro};
+  const card=(h,sub,list,f,href,link=href)=>`<div class="card"><div class="cardh"><span class="glyph"><svg class="i"><use href="#i-${href}"/></svg></span><div><h3>${h}</h3><p class="sub">${sub}</p></div></div><ol>${list.slice(0,6).map((x,i)=>`<li data-c="${href}" data-i="${i}" tabindex="0"><div class="n">${icon(x.r)}<span class="q${+x.r.q||1}">${esc(x.r.name)}</span></div>${f(x)}</li>`).join('')||'<li>Nothing right now</li>'}</ol><a class="more" href="#${link}">See all <svg class="i"><use href="#i-arrow"/></svg></a></div>`;
+  const vf=vflips();
+  const lists={flips:fl,farm:fa,craft:cr,routes:ro,vend:vf};
   $('bestCards').innerHTML=
     card('Flips','Profit per unit, liquid items only',fl,x=>`<b class="up">${money(x.profit)}</b>`,'flips')+
     card('Farm','Highest-value materials selling 25+ a day',fa,x=>money(x.mkt),'farm')+
     card('Craft','Profit per craft, all reagents priced',cr,x=>`<b class="up">${money(x.profit)}</b>`,'craft')+
-    card('Trade routes','Faction house ↔ Blackwater',ro,x=>`<span title="${esc(x.from)} → ${esc(x.to)}"><b class="up">${money(x.profit)}</b></span>`,'routes');
+    card('Trade routes','Faction house ↔ Blackwater',ro,x=>`<span title="${esc(x.from)} → ${esc(x.to)}"><b class="up">${money(x.profit)}</b></span>`,'routes')+
+    card('Vendor flips','Buy below vendor price, sell to a vendor',vf,x=>`<b class="up">${money(x.profit)}</b>`,'vend','flips');
   $('bestCards').querySelectorAll('li[data-c]').forEach(li=>{const go=()=>{const x=lists[li.dataset.c][+li.dataset.i];if(li.dataset.c==='farm'){location.hash='farm';pickFarm(x.r)}else openItem(x.r)};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+
+// ---------- vendor prices, deposits, risk ----------
+const DEP={alliance:.2,horde:.2,neutral:1}; // 24-hour listing deposit, share of vendor price
+async function loadTk(){
+  const key=`${S.region}-2-${houseId(S.faction)}`;if(S.tk?.[key])return;
+  S.tkErr=false;
+  try{
+    const d=await getJSON(`https://auctionhouse.tk.gg/api/m/${key}`);
+    const vi=d.f.indexOf('vol24'),sell=new Map(),vol=new Map();
+    for(const x of d.items){if(x.sell)sell.set(x.id,x.sell);if(vi>=0&&x.o)vol.set(x.id,x.o[vi])}
+    (S.tk=S.tk||{})[key]={sell,vol};
+  }catch(e){S.tkErr=true;throw e}
+}
+const tk=()=>S.tk?.[`${S.region}-2-${houseId(S.faction)}`];
+const vendorOf=id=>tk()?.sell.get(id)??null;
+const depOf=(id,f)=>{if(!tk())return null;const v=vendorOf(id);return (v||0)*DEP[f]};
+function afterFees(p,sr,dep){if(dep==null||!sr)return null;return p-(1/sr-1)*dep}
+const netCell=v=>v==null?'—':`<b class="${v>0?'up':'down'}">${money(v)}</b>`;
+function riskOf(r){
+  const h=hist()?.items[r.id];let s=0,vol=null;
+  if(h){const v=h.slice(-15,-1).filter(Boolean).map(x=>x[1]).filter(x=>x>0);if(v.length>=5){const m=v.reduce((a,b)=>a+b,0)/v.length;vol=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m}}
+  const sr=r.sale_rate||0;
+  if(sr<.15)s+=2;else if(sr<.3)s+=1;
+  if(vol==null)s+=1;else if(vol>.25)s+=2;else if(vol>.12)s+=1;
+  if((r.chg24||0)<-15)s+=1;
+  if((r.sold_per_day||0)<1)s+=1;
+  return {s,l:s<=1?'Low':s<=3?'Medium':'High',vol};
+}
+const riskPill=k=>`<span class="pill ${k.s<=1?'lo':k.s<=3?'md':'hi'}" title="${k.vol==null?'No price history':'Price swing over 14 days: '+num(k.vol*100,0)+'%'}">${k.l}</span>`;
+function vflips(){
+  const it=mine();if(!it||!tk())return [];
+  const out=[],seen=new Set();
+  for(const r of it.rows){
+    const v=vendorOf(r.id);if(!v||!r.minp||r.minp>=v)continue;
+    const k=r.id+'|'+r.bkey;if(seen.has(k))continue;seen.add(k);
+    out.push({r,id:r.id,name:r.name,buy:r.minp,vend:v,profit:v-r.minp,roi:(v-r.minp)/r.minp*100,qty:r.qty});
+  }
+  return out.sort((a,b)=>b.profit-a.profit);
+}
+function sellPlan(r){
+  const u=usualOf(r.id,r),base=r.mkt||u||0,post=base?Math.max(1,base-1):null;
+  const cut=CUT[S.faction],net=post?post*(1-cut):null,dep=depOf(r.id,S.faction),sr=r.sale_rate,v=vendorOf(r.id),vol=tk()?.vol.get(r.id);
+  const relists=sr?1/sr:null;
+  let h=`<div class="kpis">
+    <div><span>List at (1c under market)</span><b>${money(post)}</b></div>
+    <div><span>You get if it sells</span><b>${money(net)}</b></div>
+    <div><span>Deposit, 24 h listing</span><b>${dep==null?'—':money(dep)}</b></div>
+    <div><span>Listings that sell</span><b>${sr==null?'—':num(sr*100,0)+'%'}</b></div>
+    <div><span>Listings until it sells</span><b>${relists?num(relists,1):'—'}</b></div>
+    <div><span>Sold here, last 24 h</span><b>${vol==null?'—':num(vol,0)}</b></div>
+    <div><span>Vendor pays</span><b>${v==null?'—':money(v)}</b></div>
+  </div>`;
+  if(v&&net&&v>=net)h+=`<div class="warn">Vendors pay more than you'd get here after the cut. Sell it to a vendor.</div>`;
+  else if(sr!=null&&sr<.15)h+=`<div class="warn">Only ${num(sr*100,0)}% of listings sell. Expect to relist several times and pay the deposit each time; price at or under the lowest listing.</div>`;
+  if((r.chg24||0)<-15)h+=`<div class="warn">Price fell ${num(-r.chg24,0)}% in 24 hours. Wait for it to settle before buying a lot.</div>`;
+  return h;
+}
+async function bestHours(r){
+  const el=()=>$('hours');
+  try{
+    const d=await getJSON(`/history/${+r.id}?region=${S.region}&house=${houseId(S.faction)}&period=7d`);
+    if(!el())return;
+    const b=Array.from({length:24},()=>[]);
+    for(const pt of d.points){const v=pt[2]||pt[1];if(v>0)b[new Date(pt[0]*1000).getHours()].push(v)}
+    const avg=b.map(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null);
+    const ok=avg.filter(x=>x!=null);
+    if(ok.length<12){el().innerHTML='<p class="note">Not enough hourly history yet.</p>';setStatus(S.ready,1);return}
+    const all=ok.reduce((x,y)=>x+y,0)/ok.length,lo=Math.min(...ok),hi=Math.max(...ok);
+    const loH=avg.indexOf(lo),hiH=avg.indexOf(hi),spread=(hi-lo)/all*100;
+    const hl=h=>new Date(2000,0,1,h).toLocaleTimeString([], {hour:'numeric'});
+    const bars=avg.map((v,h)=>`<i class="${h===loH?'lo':h===hiH?'hi':''}" style="height:${v==null?0:Math.round(8+(v-lo)/((hi-lo)||1)*92)}%" title="${hl(h)}: ${v==null?'no data':moneyText(v)}"></i>`).join('');
+    el().innerHTML=`<div class="hrs" role="img" aria-label="Average market value by hour of day">${bars}</div><div class="hrl"><span>${hl(0)}</span><span>${hl(6)}</span><span>${hl(12)}</span><span>${hl(18)}</span></div>
+      <p class="note">${spread<2?'The price barely moves through the day, so timing doesn\'t matter for this one.':`Over the last 7 days it was cheapest around <b class="up">${hl(loH)}</b> (${moneyText(lo)}) and priciest around <b style="color:var(--gold)">${hl(hiH)}</b> (${moneyText(hi)}), your local time: a ${num(spread,0)}% swing. Buy in the cheap hours and post before the pricey ones.`}</p>`;
+  }catch(e){if(el())el().innerHTML='<p class="note">Couldn\'t load hourly prices.</p>'}
+  setStatus(S.ready,1);
+}
+function calcBox(r){
+  const sell=r.mkt||usualOf(r.id,r)||0;
+  return `<div class="calcx" data-stop>
+    <label>Quantity<input type="number" id="k-q" min="1" step="1" value="${Math.max(1,Math.min(20,Math.round(r.sold_per_day||1)))}"></label>
+    <label>Buy price each (gold)<input type="number" id="k-b" min="0" step="0.01" value="${toGold(r.minp)}"></label>
+    <label>Sell price each (gold)<input type="number" id="k-s" min="0" step="0.01" value="${toGold(sell?Math.max(1,sell-1):null)}"></label>
+    <label>Listing<select id="k-h"><option value=".05">12 h</option><option value=".2" selected>24 h</option><option value=".6">48 h</option></select></label>
+    <div class="res" id="k-out"></div></div>`;
+}
+function bindCalc(r){
+  const go=()=>{const q=+$('k-q').value||0,b=(+$('k-b').value||0)*1e4,sv=(+$('k-s').value||0)*1e4,dr=+$('k-h').value,cut=CUT[S.faction];
+    const v=vendorOf(r.id),dep=v==null?null:v*dr*q;
+    const cost=b*q,rev=sv*q*(1-cut),p=rev-cost;
+    $('k-out').innerHTML=`<div><span>You spend</span>${money(cost)}</div><div><span>You get after ${num(cut*100,0)}% cut</span>${money(rev)}</div><div><span>Deposit (back if it sells)</span>${dep==null?'—':money(dep)}</div><div><span>Profit</span><b class="${p>=0?'up':'down'}">${money(p)}</b></div><div><span>Return</span>${cost?num(p/cost*100,0)+'%':'—'}</div>`};
+  ['k-q','k-b','k-s','k-h'].forEach(id=>$(id).addEventListener('input',go));go();
 }
 
 // ---------- item detail ----------
@@ -703,6 +841,9 @@ async function openItem(r){
     <div><span>Flip one now</span><b class="${resell*(1-cut)-r.minp>0?'up':'down'}">${money(resell*(1-cut)-r.minp)}</b></div>
   </div>
   ${watchBox(r)}
+  <h3>Sell plan</h3>${sellPlan(r)}
+  <h3>Best time to buy and sell</h3><div id="hours"><p class="note">Loading the last 7 days…</p></div>
+  <h3>Profit calculator</h3>${calcBox(r)}
   <h3 style="font-size:20px;margin:4px 0 8px">Where to get it</h3>${sourcesHTML(r)}
   <h3 style="font-size:20px;margin:4px 0 8px">Last 36 days in your ${FNAME[S.faction]} house</h3>
   <svg class="ch" id="chart" role="img" aria-label="Daily market value and lowest buyout"></svg>
@@ -711,6 +852,8 @@ async function openItem(r){
   if(!d.open)d.showModal();
   drawChart(r.id);
   bindWatchBox(r);
+  bindCalc(r);
+  bestHours(r);
   vendorPrice(r);
   try{
     const x=await getJSON(`/item/${+r.id}?region=${S.region}`);
@@ -782,7 +925,7 @@ $('dBody').addEventListener('click',e=>{const a=e.target.closest('a[data-open]')
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderPrices,150)};
 // remembered filter inputs
-const FIL=['f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
+const FIL=['f-risk','f-srate','f-frate','f-crate','f-rrate','f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
 for(const id of FIL){const el=$(id);const sv=store.get(id,null);if(sv!=null){if(el.type==='checkbox')el.checked=sv;else el.value=sv}
   el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{store.set(id,el.type==='checkbox'?el.checked:el.value);id==='c-rate'?calc():render()})}
 $('f-prof2').onchange=e=>{store.set('prof2',e.target.value);render()};
