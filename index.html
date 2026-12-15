@@ -326,7 +326,7 @@ footer a{color:var(--coin)}
 
   <section id="v-flips" hidden>
     <div class="vh"><div><h2>Flips</h2><p>Listings well under their usual price. Buy, relist, keep the difference.</p></div></div>
-    <details class="exp"><summary>How it's worked out</summary><p>Usual price is the median market value of the last 7 days in your house. You relist at the lower of that and today's median listing, and profit takes off the 5% house cut. "After relist fees" also takes off the deposits you'd expect to lose relisting until it sells (24-hour listings, from its sale rate). Risk weighs the sale rate, how much the price swung over 14 days, today's change and how often it sells.</p></details>
+    <details class="exp"><summary>How it's worked out</summary><p>Usual price is the median market value of the last 7 days in your house. You relist 1c under the next-cheapest listing, never above the usual price or today's median listing, and profit takes off the 5% house cut. Discount is how far the cheapest listing is under that relist price, and it must also be under the usual price. "After relist fees" also takes off the deposits you'd expect to lose relisting until it sells (24-hour listings, from its sale rate). Risk weighs the sale rate, how much the price swung over 14 days, today's change and how often it sells.</p></details>
     <details class="fbox" open><summary>Filters</summary><div class="filters">
       <label>Min discount %<input type="number" id="f-disc" value="20" min="0" max="95" step="5"></label>
       <label>Min profit (gold)<input type="number" id="f-prof" value="1" min="0" step="1"></label>
@@ -338,6 +338,7 @@ footer a{color:var(--coin)}
     </div></details>
     <div class="tbl"><div class="scroll" id="t-flips"></div></div>
     <div class="vh" style="margin-top:30px"><div><h2 style="font-size:clamp(24px,3vw,32px)">Vendor flips</h2><p>Listings cheaper than what any vendor pays. Buy, then sell straight to a vendor: no cut, no deposit, no waiting. Rare, small and gone fast. Items whose vendor price in the data looks wrong are left out; for a big one, still sell a single unit to a vendor before buying more.</p></div></div>
+    <p class="note" id="fl-note" style="margin-top:-6px"></p>
     <div class="filters" style="padding:0 0 12px"><label>Min profit each (silver)<input type="number" id="f-vprof" value="1" min="0" step="1"></label></div>
     <div class="tbl"><div class="scroll" id="t-vflips"></div></div>
     <p class="note" id="vf-note"></p>
@@ -549,12 +550,12 @@ function flips(o={}){
   for(const r of it.byId.values()){
     if(!r.minp||(r.sold_per_day||0)<minS||r.minp>bud||(r.sale_rate||0)*100<(o.rate||0))continue;
     if(noGear&&isGear(r))continue;
-    const u=hist().usual.get(r.id);if(!u)continue;
-    const d=1-r.minp/u;if(d<disc)continue;
-    const resell=Math.min(u,r.med||u),p=resell*(1-CUT[S.faction])-r.minp;
-    if(p<minP)continue;
+    const u=hist().usual.get(r.id);if(!u||1-r.minp/u<disc)continue;
+    const nx=tk()?.ask2.get(r.id)??null,resell=relistOf(r);if(!resell)continue;
+    const d=1-r.minp/resell,p=resell*(1-CUT[S.faction])-r.minp;
+    if(d<disc||p<minP)continue;
     const rk=riskOf(r);if((o.risk==='low'&&rk.s>1)||(o.risk==='med'&&rk.s>3))continue;
-    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,net:afterFees(p,r.sale_rate,depOf(r.id,S.faction)),risk:rk,riskS:rk.s,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:rateOf(r),chg:r.chg24,qty:r.qty});
+    out.push({r,id:r.id,buy:r.minp,next:nx,depth:tk()?.depth.get(r.id)??null,usual:u,resell,profit:p,net:afterFees(p,r.sale_rate,depOf(r.id,S.faction)),risk:rk,riskS:rk.s,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:rateOf(r),chg:r.chg24,qty:r.qty});
   }
   return out.sort((a,b)=>b.profit-a.profit);
 }
@@ -643,8 +644,9 @@ const rateCell=v=>v==null?'—':`<span class="${v>=30?'up':v<10?'down':''}">${nu
 function fOpts(){return {rate:+$('f-srate').value||0,disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked,risk:$('f-risk').value}}
 function renderFlips(){
   table('t-flips','flips',[
-    {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed`)},
+    {k:'name',l:'Item',f:r=>itemCell(r.r,(r.depth!=null?`about ${num(r.depth,0)} at this price · `:'')+`${num(r.qty,0)} listed`)},
     {k:'buy',l:'Buy at',f:r=>money(r.buy)},
+    {k:'next',l:'Next listing',f:r=>money(r.next)},
     {k:'usual',l:'Usual (7d)',f:r=>money(r.usual)},
     {k:'resell',l:'Relist at',f:r=>money(r.resell)},
     {k:'profit',l:'Profit after cut',f:r=>`<b class="up">${money(r.profit)}</b>`},
@@ -656,6 +658,7 @@ function renderFlips(){
     {k:'rate',l:'Sale rate',f:r=>rateCell(r.rate)},
     {k:'chg',l:'24h',f:r=>pct(r.chg)},
   ],flips(fOpts()));
+  const t=tk();$('fl-note').textContent=t?`Relist prices are checked against the listings as of ${new Date(t.ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Cheap listings are often bought within minutes, so check the price in game before you buy.`:S.tkErr?"Couldn't load the next-listing data, so relist prices may be too high; check the auction house before you buy.":'Checking relist prices against current listings…';
   if(!tk()){$('t-vflips').innerHTML=`<div class="empty">${S.tkErr?'Vendor prices could not load. Press refresh to try again.':'Loading vendor prices…'}</div>`;return}
   const vf=vflips({prof:+$('f-vprof').value||0}),when=tk().ts?new Date(tk().ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
   if(vf.length)table('t-vflips','vflips',[
@@ -724,7 +727,7 @@ function renderBest(){
   const top=fl[0];
   $('heroMain').innerHTML=top?`<div class="k">Best flip in your ${FNAME[S.faction]} house right now</div><h2>${itemCell(top.r)}</h2>
     <div class="num">${money(top.buy)} → ${money(top.resell)}</div>
-    <p>Buy the lowest listing, relist near its usual price and keep <b class="up">${money(top.profit)}</b> a unit after the 5% cut. It's ${num(top.disc,0)}% under its 7-day usual price, about ${num(top.sold)} sell a day, and ${num(top.rate,0)}% of listings sell. Risk: ${esc(top.risk.l)}.</p>`
+    <p>Buy the lowest listing${top.depth>1?` (about ${num(top.depth,0)} at this price)`:''}, relist 1c under the next listing and keep <b class="up">${money(top.profit)}</b> a unit after the ${num(CUT[S.faction]*100,0)}% cut. It's ${num(top.disc,0)}% under that relist price, about ${num(top.sold)} sell a day, and ${num(top.rate,0)}% of listings sell. Risk: ${esc(top.risk.l)}.</p>`
     :`<div class="k">No strong flips right now</div><h2>The market is tight</h2><p>Nothing liquid is 20% under its usual price. Try farming or crafting below.</p>`;
   const sumF=fl.slice(0,10).reduce((s,x)=>s+x.profit,0);
   $('heroSide').innerHTML=`<div class="stat"><span>Top 10 flips, buying one of each</span><b class="up">${money(sumF)}</b><span>profit after the cut · prices ${ago(it.ts)}</span></div>
@@ -748,14 +751,21 @@ async function loadTk(){
   S.tkErr=false;
   try{
     const d=await getJSON(`https://auctionhouse.tk.gg/api/m/${key}`);
-    const fi=k=>d.f.indexOf(k),vi=fi('vol24'),ai=fi('ask2'),mi=fi('median'),sell=new Map(),vol=new Map(),ask2=new Map(),med=new Map();
-    for(const x of d.items){if(x.sell)sell.set(x.id,x.sell);if(x.o){if(vi>=0)vol.set(x.id,x.o[vi]);if(ai>=0&&x.o[ai])ask2.set(x.id,x.o[ai]);if(mi>=0&&x.o[mi])med.set(x.id,x.o[mi])}}
-    (S.tk=S.tk||{})[key]={sell,vol,ask2,med,ts:d.house?.snapshot};
+    const fi=k=>d.f.indexOf(k),vi=fi('vol24'),ai=fi('ask2'),mi=fi('median'),di=fi('depth5'),sell=new Map(),vol=new Map(),ask2=new Map(),med=new Map(),depth=new Map();
+    for(const x of d.items){if(x.sell)sell.set(x.id,x.sell);if(x.o){if(vi>=0)vol.set(x.id,x.o[vi]);if(ai>=0&&x.o[ai])ask2.set(x.id,x.o[ai]);if(mi>=0&&x.o[mi])med.set(x.id,x.o[mi]);if(di>=0&&x.o[di])depth.set(x.id,x.o[di])}}
+    (S.tk=S.tk||{})[key]={sell,vol,ask2,med,depth,ts:d.house?.snapshot};
   }catch(e){S.tkErr=true;throw e}
 }
 const tk=()=>S.tk?.[`${S.region}-2-${houseId(S.faction)}`];
 const vendorOf=id=>tk()?.sell.get(id)??null;
 const depOf=(id,f)=>{if(!tk())return null;const v=vendorOf(id);return (v||0)*DEP[f]};
+// What you can really relist at after buying the cheapest listing: just under the next-cheapest
+// listing, and never above the 7-day usual price or today's median listing.
+function relistOf(r){
+  const u=usualOf(r.id,r),nx=tk()?.ask2.get(r.id);
+  const c=[u,r.med,nx!=null?nx-1:null].filter(x=>x>0);
+  return c.length?Math.min(...c):null;
+}
 function afterFees(p,sr,dep){if(dep==null||!sr)return null;return p-(1/sr-1)*dep}
 const netCell=v=>v==null?'—':`<b class="${v>0?'up':'down'}">${money(v)}</b>`;
 function riskOf(r){
@@ -797,11 +807,12 @@ function vflips(o={}){
   return out.sort((a,b)=>b.profit-a.profit);
 }
 function sellPlan(r){
-  const u=usualOf(r.id,r),base=r.mkt||u||0,post=base?Math.max(1,base-1):null;
+  const u=usualOf(r.id,r),nx=tk()?.ask2.get(r.id),bargain=r.minp&&nx&&r.minp<nx*.9;
+  const base=r.minp?(bargain?nx:r.minp):(r.mkt||u||0),post=base?Math.max(1,base-1):null;
   const cut=CUT[S.faction],net=post?post*(1-cut):null,dep=depOf(r.id,S.faction),sr=r.sale_rate,v=vendorOf(r.id),vol=tk()?.vol.get(r.id);
   const relists=sr?1/sr:null;
   let h=`<div class="kpis">
-    <div><span>List at (1c under market)</span><b>${money(post)}</b></div>
+    <div><span>${bargain?'List at (1c under the next listing)':'List at (1c under the cheapest)'}</span><b>${money(post)}</b></div>
     <div><span>You get if it sells</span><b>${money(net)}</b></div>
     <div><span>Deposit, 24 h listing</span><b>${dep==null?'—':money(dep)}</b></div>
     <div><span>Listings that sell</span><b>${sr==null?'—':num(sr*100,0)+'%'}</b></div>
@@ -811,6 +822,7 @@ function sellPlan(r){
   </div>`;
   if(v&&net&&v>=net&&vendorTrust(r.id))h+=`<div class="warn">Vendors pay more than you'd get here after the cut. Sell it to a vendor.</div>`;
   else if(sr!=null&&sr<.15)h+=`<div class="warn">Only ${num(sr*100,0)}% of listings sell. Expect to relist several times and pay the deposit each time; price at or under the lowest listing.</div>`;
+  if(bargain)h+=`<div class="warn">The cheapest listing, ${money(r.minp)}, is a bargain someone will probably buy soon, so this lists under the next one at ${money(nx)}. Or buy it and flip it.</div>`;
   if((r.chg24||0)<-15)h+=`<div class="warn">Price fell ${num(-r.chg24,0)}% in 24 hours. Wait for it to settle before buying a lot.</div>`;
   return h;
 }
@@ -834,11 +846,11 @@ async function bestHours(r){
   setStatus(S.ready,1);
 }
 function calcBox(r){
-  const sell=r.mkt||usualOf(r.id,r)||0;
+  const sell=relistOf(r)||r.mkt||0;
   return `<div class="calcx" data-stop>
     <label>Quantity<input type="number" id="k-q" min="1" step="1" value="${Math.max(1,Math.min(20,Math.round(r.sold_per_day||1)))}"></label>
     <label>Buy price each (gold)<input type="number" id="k-b" min="0" step="0.01" value="${toGold(r.minp)}"></label>
-    <label>Sell price each (gold)<input type="number" id="k-s" min="0" step="0.01" value="${toGold(sell?Math.max(1,sell-1):null)}"></label>
+    <label>Sell price each (gold)<input type="number" id="k-s" min="0" step="0.01" value="${toGold(sell||null)}"></label>
     <label>Listing<select id="k-h"><option value=".05">12 h</option><option value=".2" selected>24 h</option><option value=".6">48 h</option></select></label>
     <div class="res" id="k-out"></div></div>`;
 }
