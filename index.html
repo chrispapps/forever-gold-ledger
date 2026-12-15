@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forever gold ledger</title>
+<meta name="claude:search" content="A live price checker and gold-making helper for World of Warcraft: Forever auction houses. Search any item's current price and where to get it, then see ranked flips, farming materials, profitable crafts and Blackwater trade routes worked out after the auction house cut. Dark wine and coin-gold ledger look with app-style tabs.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3b1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold ledger">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5eee1,#1a0d13);--panel:light-dark(#fffaf1,#25121c);--panel2:light-dark(#f0e5d0,#311826);--line:light-dark(#e3d5bc,#40233a);
+--ink:light-dark(#2a1520,#f3e9da);--mute:light-dark(#6e5a50,#b9a493);
+--band:#3b1226;--band2:#52193a;--bandink:#f6e7cf;--bandmute:#d6bea4;--gold:light-dark(#8f6200,#f2c14e);--coin:#f2c14e;
+--silver:light-dark(#69707a,#c9d0d6);--copper:light-dark(#9c4f2a,#dd9163);
+--up:light-dark(#08776a,#43d6bf);--down:light-dark(#b3261e,#ff8174);
+--q0:light-dark(#7c7c7c,#9d9d9d);--q1:var(--ink);--q2:light-dark(#178a0a,#3be22a);--q3:light-dark(#0060c0,#5aaeff);--q4:light-dark(#7d23c9,#c58aff);--q5:light-dark(#c25e00,#ff9a33);
+--r:14px;--shadow:0 1px 2px #0000000f,0 6px 24px light-dark(#3b122612,#00000040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+a{color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:30;background:var(--band);color:var(--bandink);padding-top:env(safe-area-inset-top);box-shadow:0 2px 14px #0000003a}
+.bar1{display:flex;gap:12px;align-items:center;padding-block:10px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;flex:none}
+.brand svg{width:36px;height:36px}
+.brand b{font:400 24px/1 Marcellus,Georgia,serif;color:var(--coin);white-space:nowrap}
+.gs{position:relative;flex:1 1 300px;max-width:560px;margin-inline:auto}
+.gs input{width:100%;background:#2a0c1b;border-color:#6d2a4a;color:var(--bandink);padding-left:40px}
+.gs input::placeholder{color:#b8998a}
+.gs>svg{position:absolute;left:12px;top:12px;color:#c9a98f;pointer-events:none}
+.gsr{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;z-index:40}
+.gsr[hidden]{display:none}
+.gsr button{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:400;padding:6px 12px}
+.gsr button:last-child{border-bottom:0}
+.gsr button:hover,.gsr button.on{background:var(--panel2)}
+.gsr .all{justify-content:center;color:var(--gold);font-weight:600}
+.chip{display:flex;gap:8px;align-items:center;background:var(--band2);border-color:#6d2a4a;color:var(--bandink);flex:none;white-space:nowrap}
+.chip small{color:var(--bandmute);font-weight:400;font-size:14px}
+.ib{display:grid;place-items:center;width:44px;padding:0;background:var(--band2);border-color:#6d2a4a;color:var(--bandink);flex:none;text-decoration:none;border:1px solid #6d2a4a;border-radius:10px;min-height:44px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;gap:8px;align-items:center;text-decoration:none;padding:10px 14px 12px;color:var(--bandmute);font-weight:600;border-bottom:3px solid transparent}
+.tabs a:hover{color:var(--bandink)}
+.tabs a[aria-current]{color:var(--coin);border-bottom-color:var(--coin)}
+.bnav{display:none}
+.status{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--mute);padding:12px 0 4px}
+.status a{color:var(--mute)}
+.pbar{height:3px;flex:1 1 120px;max-width:220px;background:var(--line);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+
+main{padding-bottom:48px}
+section[hidden]{display:none}
+.vh{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;justify-content:space-between;margin:14px 0 14px}
+.vh h2{font-size:clamp(30px,4vw,44px)}
+.vh p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+details.exp{margin:-4px 0 14px;max-width:80ch}
+details.exp summary{cursor:pointer;color:var(--gold);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+details.exp p{margin:6px 0 0;color:var(--mute)}
+
+/* filters */
+.fbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px}
+.fbox summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:12px 14px;font-weight:600;min-height:44px}
+.fbox summary::-webkit-details-marker{display:none}
+.fbox summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+.fbox[open] summary::after{transform:rotate(-135deg)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:0 14px 14px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px;font-weight:600}
+.filters input[type=number]{width:120px}
+.filters input[type=search]{width:min(440px,100%)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;color:var(--ink);font-weight:400}
+.chk input{min-height:0;width:20px;height:20px;accent-color:#8a2b55}
+
+/* best */
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin:16px 0 18px}
+.heroA{background:var(--band);color:var(--bandink);border-radius:20px;padding:26px;position:relative;overflow:hidden;min-height:260px}
+.heroA::after{content:"";position:absolute;right:-80px;bottom:-110px;width:280px;height:280px;border-radius:50%;border:26px solid #f2c14e;opacity:.12}
+.heroA .k{color:var(--bandmute);font-size:15px}
+.heroA h2{font-size:clamp(28px,4vw,46px);margin:10px 0 14px;position:relative;z-index:1}
+.heroA h2 a{text-decoration:none}
+.heroA h2 .it img{width:56px;height:56px;border-radius:12px}
+.heroA .num{font-size:clamp(28px,3.6vw,40px);font-weight:700;position:relative;z-index:1}
+.heroA p{margin:10px 0 0;max-width:56ch;position:relative;z-index:1;color:#ead8c2}
+.heroA .q1{color:var(--bandink)}.heroA .m .g{color:var(--coin)}.heroA .m .s{color:#d7dde2}.heroA .m .c{color:#e9a273}
+.heroA .up{color:#5fe3cc}
+.heroB{display:grid;gap:12px;grid-template-rows:auto 1fr}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.stat span{display:block;font-size:14px;color:var(--mute)}
+.stat b{font-size:clamp(26px,3vw,34px)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats3 .stat{padding:12px 14px;text-decoration:none}
+.stats3 .stat b{font-size:28px;display:block}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.cardh{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.glyph{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--band);color:var(--coin);flex:none}
+.card h3{font-size:22px}
+.card .sub{color:var(--mute);font-size:14px;margin:0}
+.card ol{list-style:none;margin:6px 0 0;padding:0;flex:1}
+.card li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.card li:hover{background:var(--panel2)}
+.card li:first-child{border-top:0}
+.card li .n{display:flex;gap:8px;align-items:center;overflow:hidden}
+.card li .n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-weight:600;color:var(--gold);text-decoration:none}
+
+/* tables */
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.tbl .scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;background:var(--panel2)}
+th[aria-sort]{color:var(--ink)}
+th[aria-sort]::after{content:" ↓"}th[aria-sort=ascending]::after{content:" ↑"}
+th:first-child,td:first-child{text-align:left}
+td:first-child{white-space:normal;min-width:200px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+td small{display:block;color:var(--mute);font-size:13px;white-space:normal}
+.it{display:flex;gap:10px;align-items:center}
+.it img{width:32px;height:32px;border-radius:7px;flex:none;background:var(--line);box-shadow:0 0 0 1px #0000002a}
+.it a{font-weight:600;text-decoration:none}
+.it a:hover{text-decoration:underline}
+.q0{color:var(--q0)}.q1{color:var(--q1)}.q2{color:var(--q2)}.q3{color:var(--q3)}.q4{color:var(--q4)}.q5,.q6,.q7{color:var(--q5)}
+.m{font-variant-numeric:tabular-nums}.m b{font-weight:600}.m .g{color:var(--gold)}.m .s{color:var(--silver)}.m .c{color:var(--copper)}
+.up{color:var(--up)}.down{color:var(--down)}
+.note{font-size:14px;color:var(--mute);margin:10px 0}
+.tbl .note{margin:0;padding:10px 12px;border-top:1px solid var(--line)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.calc{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;background:var(--band);color:var(--bandink);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.calc label{color:var(--bandmute)}
+.calc input{background:#2a0c1b;border-color:#6d2a4a;color:var(--bandink);width:140px}
+.calc .lbl{font-size:13px;color:var(--bandmute);font-weight:600}
+.calc .out{font-size:30px;font-weight:700}
+.calc .m .g{color:var(--coin)}.calc .m .s{color:#d7dde2}
+.calc .note{color:var(--bandmute);margin:0;flex-basis:100%}
+.calc .q1{color:var(--bandink)}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.how h3{font-size:21px;margin-bottom:6px}.how p{margin:0;color:var(--mute);font-size:15px}
+
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);width:min(880px,96vw);max-height:92vh;padding:0;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#12060ccc;backdrop-filter:blur(2px)}
+.dh{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--band);color:var(--bandink)}
+.dh h2{font-size:clamp(22px,3vw,30px)}
+.dh h2 a{text-decoration:none}
+.dh .q1{color:var(--bandink)}
+.dh img{width:48px;height:48px;border-radius:10px}
+.dh button{background:var(--band2);border-color:#6d2a4a;color:var(--bandink)}
+.db{padding:16px 18px 22px}
+.db h3{font-size:21px;margin:18px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpis span{display:block;font-size:13px;color:var(--mute)}.kpis b{font-size:20px}
+.src{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.src li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.src a[data-open]{font-weight:600}
+svg.ch{width:100%;height:220px;display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#xh table{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.realm{width:min(440px,94vw)}
+.realm .db{display:grid;gap:14px}
+.realm select{width:100%}
+.realm .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pri{background:var(--band);color:var(--bandink);border-color:var(--band)}
+
+footer{background:var(--band);color:var(--bandmute);padding:24px 0;font-size:14px}
+footer a{color:var(--coin)}
+
+@media(max-width:760px){
+  html{scroll-padding-top:120px}
+  .bar1{flex-wrap:wrap;gap:8px 10px;padding-block:8px}
+  .brand b{font-size:21px}
+  .gs{order:3;flex-basis:100%;max-width:none}
+  .chip{margin-left:auto;min-height:40px;padding:0 10px}
+  .chip small{display:none}
+  .tabs{display:none}
+  .bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--band);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px #0000003a}
+  .bnav a{display:grid;justify-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--bandmute);font-size:13px;font-weight:600;border-radius:10px;min-height:52px}
+  .bnav a[aria-current]{color:var(--coin);background:var(--band2)}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .heroA{padding:20px;min-height:0}
+  .stats3 .stat b{font-size:22px}
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  .realm{height:auto;max-height:none;margin:auto 0 0;border-radius:18px 18px 0 0}
+  .dh{padding-top:calc(14px + env(safe-area-inset-top))}
+  table.stack{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .stack td{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:2px 0;text-align:left;white-space:normal}
+  .stack td::before{content:attr(data-l);font-size:13px;color:var(--mute);font-weight:600}
+  .stack td:first-child{grid-column:1/-1;padding-bottom:6px}
+  .stack td:first-child::before{display:none}
+  .stack td:empty{display:none}
+  .tbl .scroll{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/ [↑↓]$/,'')||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-best" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-prices" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-flips" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-farm" viewBox="0 0 24 24"><path d="M5 20c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 20l8-8"/></symbol>
+  <symbol id="i-craft" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-3 3-6-6z"/><path d="M11.5 6.5L3 15l3 3 8.5-8.5"/></symbol>
+  <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 010 6H9a3 3 0 000 6h6.5"/></symbol>
+  <symbol id="i-how" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="hdr">
+  <div class="wrap bar1">
+    <a class="brand" href="#best" aria-label="Forever gold ledger, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21.5" r="16" fill="#b8860b"/><circle cx="20" cy="20" r="16" fill="#f2c14e"/><circle cx="20" cy="20" r="12" fill="none" stroke="#c9952a" stroke-width="1.6"/><text x="20" y="26" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#3b1226">G</text></svg>
+      <b>Gold ledger</b>
+    </a>
+    <div class="gs" role="search">
+      <svg class="i"><use href="#i-prices"/></svg>
+      <input type="search" id="gs" placeholder="Search any item…  (press / )" autocomplete="off" aria-label="Search items" aria-controls="gsr">
+      <div class="gsr" id="gsr" hidden></div>
+    </div>
+    <button type="button" class="chip" id="chip" aria-label="Change realm"><svg class="i"><use href="#i-pin"/></svg><span id="chipT">EU · PvE · Alliance</span><small>change</small></button>
+    <button type="button" class="ib" id="refresh" aria-label="Refresh prices" title="Refresh prices"><svg class="i"><use href="#i-refresh"/></svg></button>
+    <a class="ib" href="#how" aria-label="How it works" title="How it works"><svg class="i"><use href="#i-how"/></svg></a>
+  </div>
+  <nav class="wrap tabs" aria-label="Sections">
+    <a class="nl" href="#best"><svg class="i"><use href="#i-best"/></svg>Best right now</a>
+    <a class="nl" href="#prices"><svg class="i"><use href="#i-prices"/></svg>Price check</a>
+    <a class="nl" href="#flips"><svg class="i"><use href="#i-flips"/></svg>Flips</a>
+    <a class="nl" href="#farm"><svg class="i"><use href="#i-farm"/></svg>Farming</a>
+    <a class="nl" href="#craft"><svg class="i"><use href="#i-craft"/></svg>Crafting</a>
+    <a class="nl" href="#routes"><svg class="i"><use href="#i-routes"/></svg>Trade routes</a>
+  </nav>
+</header>
+<nav class="bnav" aria-label="Sections">
+  <a class="nl" href="#best"><svg class="i"><use href="#i-best"/></svg>Best</a>
+  <a class="nl" href="#prices"><svg class="i"><use href="#i-prices"/></svg>Prices</a>
+  <a class="nl" href="#flips"><svg class="i"><use href="#i-flips"/></svg>Flips</a>
+  <a class="nl" href="#farm"><svg class="i"><use href="#i-farm"/></svg>Farm</a>
+  <a class="nl" href="#craft"><svg class="i"><use href="#i-craft"/></svg>Craft</a>
+  <a class="nl" href="#routes"><svg class="i"><use href="#i-routes"/></svg>Routes</a>
+</nav>
+
+<main class="wrap">
+  <div class="status" id="status"><span id="stxt">Loading auction houses…</span><div class="pbar"><i id="sbar"></i></div><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></div>
+
+  <section id="v-best">
+    <div class="hero">
+      <div class="heroA" id="heroMain"><div class="k">Working out the best play…</div></div>
+      <div class="heroB" id="heroSide"></div>
+    </div>
+    <div class="grid4" id="bestCards"></div>
+  </section>
+
+  <section id="v-prices" hidden>
+    <div class="vh"><div><h2>Price check</h2><p>Search an item, then pick it to see where to get it, every house's price and its last 36 days.</p></div></div>
+    <div class="fbox" style="padding:14px"><label>Item<input type="search" id="q" placeholder="Arcanite Bar, Black Lotus, Runecloth…" autocomplete="off"></label></div>
+    <div class="tbl"><div class="scroll" id="t-prices"></div></div>
+  </section>
+
+  <section id="v-flips" hidden>
+    <div class="vh"><div><h2>Flips</h2><p>Listings well under their usual price. Buy, relist, keep the difference.</p></div></div>
+    <details class="exp"><summary>How it's worked out</summary><p>Usual price is the median market value of the last 7 days in your house. You relist at the lower of that and today's median listing, and profit takes off the 5% house cut.</p></details>
+    <details class="fbox" open><summary>Filters</summary><div class="filters">
+      <label>Min discount %<input type="number" id="f-disc" value="20" min="0" max="95" step="5"></label>
+      <label>Min profit (gold)<input type="number" id="f-prof" value="1" min="0" step="1"></label>
+      <label>Min sold per day<input type="number" id="f-sold" value="1" min="0" step="0.5"></label>
+      <label>Max buy price (gold)<input type="number" id="f-budget" value="" min="0" step="10" placeholder="any"></label>
+      <label class="chk"><input type="checkbox" id="f-gear"> Hide gear and recipes</label>
+    </div></details>
+    <div class="tbl"><div class="scroll" id="t-flips"></div></div>
+  </section>
+
+  <section id="v-farm" hidden>
+    <div class="vh"><div><h2>Farming</h2><p>What raw materials pay, and how many sell each day.</p></div></div>
+    <div class="calc">
+      <div><div class="lbl">Selected material</div><div id="c-item" style="font-weight:600;min-height:32px;display:flex;align-items:center">Pick a row below</div></div>
+      <label>Units you gather per hour<input type="number" id="c-rate" value="40" min="1" step="5"></label>
+      <div><div class="lbl">Gold per hour after 5% cut</div><div class="out m" id="c-out">—</div></div>
+      <div class="note" id="c-warn"></div>
+    </div>
+    <details class="fbox" open><summary>Filters</summary><div class="filters">
+      <label>Kind<select id="f-kind"><option value="all">All trade goods</option><option value="9">Herbs</option><option value="7">Ore, stone, bars</option><option value="5">Cloth</option><option value="6">Leather and hides</option><option value="10">Elemental</option><option value="12">Enchanting</option><option value="11">Gems and other</option><option value="8">Meat</option></select></label>
+      <label>Min sold per day<input type="number" id="f-fsold" value="10" min="0" step="5"></label>
+    </div></details>
+    <div class="tbl"><div class="scroll" id="t-farm"></div></div>
+    <p class="note">Where: spawn zones from original Classic. WoW Forever's world may differ, so check in game.</p>
+  </section>
+
+  <section id="v-craft" hidden>
+    <div class="vh"><div><h2>Crafting</h2><p>Buy the reagents, craft, sell the result.</p></div></div>
+    <details class="exp"><summary>How it's worked out</summary><p>Reagent cost uses market value in your house. The product sells at the lower of its market value and its 7-day usual price, less the 5% cut. Reagents nobody lists (vials, thread, flux) come from vendors and aren't counted. Some crafts, such as Mooncloth and transmutes, have a cooldown, so you can only make a few a day.</p></details>
+    <details class="fbox" open><summary>Filters</summary><div class="filters">
+      <label>Profession<select id="f-prof2"><option value="all">All</option></select></label>
+      <label>Min product sold per day<input type="number" id="f-csold" value="1" min="0" step="0.5"></label>
+      <label class="chk"><input type="checkbox" id="f-priced" checked> Only recipes with every reagent priced</label>
+    </div></details>
+    <div class="tbl"><div class="scroll" id="t-craft"></div></div>
+  </section>
+
+  <section id="v-routes" hidden>
+    <div class="vh"><div><h2>Trade routes</h2><p>Buy in one house, sell in another: your faction ↔ Blackwater.</p></div></div>
+    <details class="exp"><summary>How it's worked out</summary><p>Any character can use the cross-faction Blackwater house (Booty Bay, Gadgetzan, Everlook). Each row buys at the lowest buyout in one house and sells in the other at the lowest of its market value, its median and the item's average sale price, so overpriced listings that never sell don't count. Blackwater keeps 15%, faction houses 5%.</p></details>
+    <details class="fbox" open><summary>Filters</summary><div class="filters">
+      <label>Min profit (gold)<input type="number" id="f-rprof" value="2" min="0" step="1"></label>
+      <label>Min units listed where you sell<input type="number" id="f-rqty" value="5" min="1" step="1"></label>
+      <label>Min sold per day<input type="number" id="f-rsold" value="1" min="0" step="0.5"></label>
+    </div></details>
+    <div class="tbl"><div class="scroll" id="t-routes"></div></div>
+  </section>
+
+  <section id="v-how" hidden>
+    <div class="vh"><div><h2>How the numbers work</h2><p>Everything the app assumes, in one place.</p></div></div>
+    <div class="how">
+      <div><h3>House cut</h3><p>Alliance and Horde houses keep 5% of a sale, Blackwater keeps 15%. Every profit here is after the cut. Deposits aren't counted: they're 5–60% of vendor value on faction houses and 25–300% on Blackwater, and lost if the item doesn't sell.</p></div>
+      <div><h3>Prices</h3><p>Lowest buyout is the single cheapest unit. Market value is the average of the cheapest 15% of units listed. Median is the middle listing. Usual price is the median of the last 7 days' market value in your house.</p></div>
+      <div><h3>Sold per day and sale rate</h3><p>From TSM's region data: roughly how many units of an item sell per day in one house, and what share of auctions sell. Under 1 a day means you may wait days to sell.</p></div>
+      <div><h3>Freshness</h3><p>Blizzard publishes each house about once an hour. The app reloads every hour while open, or when you press refresh. Prices move fast in a new game, so check in game before you buy big.</p></div>
+      <div><h3>Flip safely</h3><p>Prefer items with several sales a day and a sale rate over 30%. Don't buy more than a day or two of sales. A deep discount on a falling item (red 24h change) may be the new price, not a bargain.</p></div>
+      <div><h3>Where to get it</h3><p>Crafting, gathering and vendor prices come from the price service. Drops, vendors and quests link to ForeverDB. Farm zones are from original Classic and may differ in Forever.</p></div>
+      <div><h3>Buying gold</h3><p>Buying gold for money is against Blizzard's rules and gets accounts banned. Everything here is in-game play.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Prices: <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>, from Blizzard's auction data. Drop, vendor and quest details link to <a href="https://foreverdb.net">ForeverDB</a>. Not affiliated with Blizzard.</div></footer>
+
+<dialog id="dlg"><div class="dh"><div class="it" id="dTitle"></div><button type="button" id="dClose">Close</button></div><div class="db" id="dBody"></div></dialog>
+
+<dialog id="realmDlg" class="realm" aria-label="Your realm"><div class="dh"><h2>Your realm</h2></div><div class="db">
+  <label>Region<select id="region"><option value="eu">Europe</option><option value="us">Americas</option></select></label>
+  <label>Realm type<select id="set"></select></label>
+  <label>Your faction<select id="faction"><option value="alliance">Alliance</option><option value="horde">Horde</option></select></label>
+  <div class="row"><button type="button" class="pri" id="realmDone">Done</button></div>
+</div></dialog>
+
+<script>
+{
+const API='https://umbralmarket.com/api/forever/v1';
+const IT='https://umbralmarket.com/forever/item/';
+const CUT={alliance:.05,horde:.05,neutral:.15};
+const FNAME={alliance:'Alliance',horde:'Horde',neutral:'Blackwater'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('fgl.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fgl.'+k,JSON.stringify(v))}catch(e){}}};
+
+// Classic-era spawn zones for well-known farmable materials (Forever may differ)
+const ZONES={'Black Lotus':'Burning Steppes, Winterspring, Silithus, E. Plaguelands','Dreamfoil':"Un'Goro, Felwood, Azshara",'Mountain Silversage':"Un'Goro, Winterspring, Azshara",'Plaguebloom':'E. & W. Plaguelands, Felwood','Golden Sansam':"Un'Goro, Felwood, Azshara",'Icecap':'Winterspring','Gromsblood':'Felwood, Desolace, Blasted Lands','Sungrass':"Feralas, Hinterlands, Un'Goro",'Arthas\' Tears':'Felwood, Plaguelands','Ghost Mushroom':'Hinterlands, Maraudon','Firebloom':'Searing Gorge, Badlands, Tanaris','Purple Lotus':'Feralas, Tanaris, Hinterlands','Khadgar\'s Whisker':'Hinterlands, Swamp of Sorrows','Thorium Ore':"Un'Goro, Winterspring, Burning Steppes, Silithus",'Arcane Crystal':'Rich Thorium veins (Winterspring, Silithus, E. Plaguelands)','Mithril Ore':'Hinterlands, Searing Gorge, Tanaris','Dark Iron Ore':'Blackrock Depths, Searing Gorge','Truesilver Ore':'Tanaris, Hinterlands, Searing Gorge','Runecloth':'Humanoids in Winterspring, E. Plaguelands, Felwood','Felcloth':'Felwood satyrs, Scholomance','Mageweave Cloth':'Humanoids in Tanaris, Feralas, Swamp of Sorrows','Silk Cloth':'Humanoids in Stranglethorn, Arathi, Desolace','Rugged Leather':"Beasts 50+: Winterspring, Un'Goro, Burning Steppes",'Rugged Hide':"Beasts 50+: Winterspring, Un'Goro",'Thick Leather':'Beasts 40–50: Feralas, Hinterlands','Essence of Fire':'Fire elementals: Burning Steppes, Searing Gorge','Essence of Water':'Water elementals: Felwood, Azshara, Silithus','Essence of Earth':'Earth elementals: Silithus, Burning Steppes','Essence of Air':'Air elementals: Winterspring, Silithus, Azshara','Essence of Undeath':'Undead: E. & W. Plaguelands','Living Essence':"Un'Goro, Felwood",'Elemental Fire':'Searing Gorge, Burning Steppes','Large Brilliant Shard':'Disenchant level 56+ rares','Small Brilliant Shard':'Disenchant level 51–55 rares','Illusion Dust':'Disenchant level 51+ greens','Greater Eternal Essence':'Disenchant level 51+ greens','Nexus Crystal':'Disenchant level 51+ epics','Devilsaur Leather':"Devilsaurs in Un'Goro",'Core Leather':'Molten Core','Wildvine':'Hinterlands trolls, Stranglethorn','Heavy Leather':'Beasts 30–40: Arathi, Badlands, Stranglethorn','Iron Ore':'Arathi, Desolace, Stranglethorn','Gold Ore':'Arathi, Stranglethorn, Desolace'};
+// Vendor reagents that are rarely listed
+const VENDOR={3371:'Empty Vial',3372:'Leaded Vial',8925:'Crystal Vial',18256:'Imbued Vial',2320:'Coarse Thread',2321:'Fine Thread',4291:'Silken Thread',8343:'Heavy Silken Thread',14341:'Rune Thread',2880:'Weak Flux',3466:'Strong Flux',3857:'Coal',2678:'Mild Spices',159:'Refreshing Spring Water',2324:'Bleach',4289:'Salt'};
+const KIND={5:'Cloth',6:'Leather',7:'Metal & stone',8:'Meat',9:'Herb',10:'Elemental',11:'Gems & other',12:'Enchanting'};
+
+const GATHER={9:['Herbalism','pick it from herb nodes'],7:['Mining','mine it from ore veins'],6:['Skinning','skin beasts'],5:['Drops','drops from humanoid enemies'],12:['Disenchanting','disenchant green or better gear'],10:['Drops','drops from elementals'],8:['Drops','drops from beasts'],11:['Mining or drops','comes from ore veins and enemy drops']};
+const S={region:store.get('region','eu'),set:store.get('set','B'),faction:store.get('faction','alliance'),houses:{},items:{},hist:{},recipes:null,loadedAt:0,sort:{},farmSel:null};
+let ver=0; // bumps on every reload so stale loads are ignored
+
+// ---------- money and formatting ----------
+function money(c,{plain=false}={}){
+  if(c==null||!isFinite(c))return '<span class="m">—</span>';
+  const neg=c<0;c=Math.round(Math.abs(c));
+  const g=Math.floor(c/10000),s=Math.floor(c%10000/100),cp=c%100;let o=[];
+  if(g)o.push(`<b class="g">${g.toLocaleString()}g</b>`);
+  if(s&&g<1000)o.push(`<b class="s">${s}s</b>`);
+  if((cp&&g<10)||!o.length)o.push(`<b class="c">${cp}c</b>`);
+  return `<span class="m">${neg?'−':''}${o.join(' ')}</span>`;
+}
+const moneyText=c=>{if(c==null)return '—';c=Math.round(c);const g=Math.floor(c/10000),s=Math.floor(c%10000/100);return g?`${g.toLocaleString()}g ${s}s`:`${s}s ${c%100}c`};
+const pct=(v,d=0)=>v==null||!isFinite(v)?'—':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${v.toFixed(d)}%</span>`;
+const num=(v,d=1)=>v==null||!isFinite(v)?'—':(+v).toLocaleString(undefined,{maximumFractionDigits:d});
+const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?`${m} min ago`:`${Math.floor(m/60)} h ${m%60} min ago`};
+function icon(r){return r.icon?`<img loading="lazy" alt="" onerror="this.style.visibility='hidden'" src="https://wow.zamimg.com/images/wow/icons/medium/${esc(r.icon)}.jpg">`:'<img alt="">'}
+function itemCell(r,extra=''){
+  const nm=esc(r.name)+(r.sfx?' '+esc(r.sfx):'');
+  return `<div class="it">${icon(r)}<div><a class="q${+r.q||1}" href="${IT}${+r.id}" target="_blank" rel="noopener" data-stop>${nm}</a>${extra?`<small>${extra}</small>`:''}</div></div>`;
+}
+
+// ---------- loading ----------
+function setStatus(t,p){$('stxt').textContent=t;if(p!=null)$('sbar').style.width=Math.round(p*100)+'%'}
+let inflight=0,doneBytes=0;
+async function getJSON(path){
+  inflight++;
+  try{
+    const res=await fetch(API+path);
+    if(res.status===429)throw new Error('Rate limited by the price service. Wait a minute and press Refresh.');
+    if(!res.ok)throw new Error(`Price service answered ${res.status}`);
+    const rd=res.body.getReader();const parts=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);doneBytes+=value.length;setStatus(`Loading prices… ${(doneBytes/1048576).toFixed(1)} MB received`,Math.min(.95,doneBytes/14e6))}
+    const blob=new Blob(parts);return JSON.parse(await blob.text());
+  }finally{inflight--}
+}
+async function loadHouses(){
+  if(S.houses[S.region])return S.houses[S.region];
+  const d=await getJSON(`/houses?region=${S.region}`);S.houses[S.region]=d;return d;
+}
+function houseId(f){const set=(S.houses[S.region]?.sets||[]).find(x=>x.set===S.set);return set?.houses?.[f]}
+async function loadItems(f){
+  const key=`${S.region}-${S.set}-${f}`;
+  if(S.items[key])return S.items[key];
+  const d=await getJSON(`/items?region=${S.region}&set=${S.set}&faction=${f}`);
+  const F=d.fields,rows=d.rows.map(r=>{const o={};F.forEach((k,i)=>o[k]=r[i]);return o});
+  const byId=new Map();for(const r of rows)if(r.bkey===''&&!byId.has(r.id))byId.set(r.id,r);
+  return S.items[key]={rows,byId,ts:d.ts,scanned:d.scanned,house:d.house,f};
+}
+async function loadHist(f){
+  const h=houseId(f);if(!h)return null;const key=`${S.region}-${h}`;
+  if(S.hist[key])return S.hist[key];
+  const d=await getJSON(`/history?region=${S.region}&house=${h}`);
+  // usual price = median of last 7 complete days' market value
+  const usual=new Map();
+  for(const [id,arr] of Object.entries(d.items)){
+    const v=arr.slice(-8,-1).filter(Boolean).map(x=>x[1]).filter(x=>x>0).sort((a,b)=>a-b);
+    if(v.length>=3)usual.set(+id,v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2);
+  }
+  return S.hist[key]={days:d.days,items:d.items,usual};
+}
+async function loadRecipes(){if(!S.recipes){const d=await getJSON('/recipes');S.recipes=d;const sel=$('f-prof2');for(const [k,v] of Object.entries(d.professions))sel.insertAdjacentHTML('beforeend',`<option value="${esc(k)}">${esc(v)}</option>`);sel.value=store.get('prof2','all')}return S.recipes}
+
+async function loadAll(force){
+  const my=++ver;
+  if(force){S.items={};S.hist={};S.houses={}}
+  doneBytes=0;
+  try{
+    setStatus('Loading auction houses…',.02);
+    const h=await loadHouses();if(my!==ver)return;
+    const sel=$('set');const sets=h.sets.filter(x=>!x.empty);
+    sel.innerHTML=sets.map(x=>`<option value="${esc(x.set)}">${esc(x.label)}</option>`).join('');
+    if(!sets.some(x=>x.set===S.set))S.set=h.default_set||sets[0].set;
+    sel.value=S.set;
+    await Promise.all([loadItems(S.faction),loadHist(S.faction),loadItems('neutral'),loadRecipes()]);
+    if(my!==ver)return;
+    S.loadedAt=Date.now();
+    const it=S.items[`${S.region}-${S.set}-${S.faction}`];
+    setStatus(S.ready=`Prices updated ${ago(it.ts)} · ${it.rows.length.toLocaleString()} items listed`,1);updateChip();
+    render();
+  }catch(e){if(my===ver)setStatus('Could not load prices: '+e.message,0)}
+}
+
+// ---------- shared data access ----------
+const mine=()=>S.items[`${S.region}-${S.set}-${S.faction}`];
+const neutral=()=>S.items[`${S.region}-${S.set}-neutral`];
+const hist=()=>S.hist[`${S.region}-${houseId(S.faction)}`];
+const usualOf=(id,r)=>hist()?.usual.get(id)??r?.mkt;
+const isGear=r=>r.cls===2||r.cls===4||r.cls===9;
+
+// ---------- strategies ----------
+function flips(o={}){
+  const it=mine();if(!it||!hist())return [];
+  const disc=(o.disc??20)/100,minP=(o.prof??1)*10000,minS=o.sold??1,bud=o.budget?o.budget*10000:Infinity,noGear=o.noGear;
+  const out=[];
+  for(const r of it.byId.values()){
+    if(!r.minp||(r.sold_per_day||0)<minS||r.minp>bud)continue;
+    if(noGear&&isGear(r))continue;
+    const u=hist().usual.get(r.id);if(!u)continue;
+    const d=1-r.minp/u;if(d<disc)continue;
+    const resell=Math.min(u,r.med||u),p=resell*(1-CUT[S.faction])-r.minp;
+    if(p<minP)continue;
+    out.push({r,id:r.id,buy:r.minp,usual:u,resell,profit:p,disc:d*100,roi:p/r.minp*100,sold:r.sold_per_day,rate:(r.sale_rate||0)*100,chg:r.chg24,qty:r.qty});
+  }
+  return out.sort((a,b)=>b.profit-a.profit);
+}
+function farm(o={}){
+  const it=mine();if(!it)return [];
+  const out=[];
+  for(const r of it.byId.values()){
+    if(r.cls!==7||!KIND[r.sub])continue;
+    if(o.kind&&o.kind!=='all'&&r.sub!==+o.kind)continue;
+    if((r.sold_per_day||0)<(o.sold??10)||!r.mkt)continue;
+    const u=usualOf(r.id,r);
+    out.push({r,id:r.id,kind:KIND[r.sub],mkt:r.mkt,trend:u?(r.mkt/u-1)*100:null,sold:r.sold_per_day,day:r.mkt*r.sold_per_day,qty:r.qty,where:ZONES[r.name]||''});
+  }
+  return out.sort((a,b)=>b.mkt-a.mkt);
+}
+function crafts(o={}){
+  const it=mine(),rc=S.recipes;if(!it||!rc)return [];
+  const out=[];const cut=1-CUT[S.faction];
+  for(const x of rc.recipes){
+    if(!x.product)continue;
+    if(o.prof&&o.prof!=='all'&&x.profession!==o.prof)continue;
+    const p=it.byId.get(x.product);if(!p||!p.mkt)continue;
+    if((p.sold_per_day||0)<(o.sold??1))continue;
+    let cost=0,unpriced=[],parts=[];
+    for(const [rid,n] of x.reagents){
+      const r=it.byId.get(rid);const c=r?(r.mkt||r.minp):null;
+      if(c){cost+=c*n;parts.push(`${n}× ${esc(r.name)}`)}
+      else{unpriced.push(rid);parts.push(`${n}× ${esc(VENDOR[rid]||'item '+rid)} (vendor?)`)}
+    }
+    if(o.onlyPriced&&unpriced.length)continue;
+    const u=usualOf(p.id,p);const sell=Math.min(p.mkt,u||p.mkt)*(x.qty||1)*cut;
+    out.push({r:p,id:p.id,rec:x,prof:rc.professions[x.profession]||x.profession,cost,sell,profit:sell-cost,margin:cost?(sell-cost)/cost*100:null,sold:p.sold_per_day,parts:parts.join(', '),unpriced:unpriced.length});
+  }
+  return out.sort((a,b)=>b.profit-a.profit);
+}
+function routes(o={}){
+  const a=mine(),n=neutral();if(!a||!n)return [];
+  const out=[];const minP=(o.prof??2)*10000,minQ=o.qty??5,minS=o.sold??1;
+  const pairs=[[a,n,S.faction,'neutral'],[n,a,'neutral',S.faction]];
+  for(const [src,dst,fs,fd] of pairs){
+    for(const r of src.byId.values()){
+      if(!r.minp)continue;const d=dst.byId.get(r.id);if(!d||!d.mkt||d.qty<minQ)continue;
+      if((r.sold_per_day||0)<minS)continue;
+      // cap at the item's real average sale price so overpriced listings nobody buys don't count
+      if(!r.avg_sale)continue;
+      const sell=Math.min(d.mkt,d.med||d.mkt,r.avg_sale*1.1),p=sell*(1-CUT[fd])-r.minp;
+      if(p<minP)continue;
+      out.push({r,id:r.id,from:FNAME[fs],to:FNAME[fd],buy:r.minp,sell,profit:p,roi:p/r.minp*100,dqty:d.qty,sold:r.sold_per_day});
+    }
+  }
+  return out.sort((a,b)=>b.profit-a.profit);
+}
+
+// ---------- tables ----------
+function table(el,view,cols,rows,limit=150){
+  const st=S.sort[view];
+  if(st){const c=cols.find(c=>c.k===st.k);if(c)rows=[...rows].sort((a,b)=>{const x=a[st.k],y=b[st.k];return (typeof x==='string'?String(x).localeCompare(y):(x??-Infinity)-(y??-Infinity))*st.d})}
+  if(!rows.length){$(el).innerHTML='<div class="empty">Nothing matches these filters right now. Loosen them a little.</div>';return}
+  const shown=rows.slice(0,limit);
+  $(el).innerHTML=`<table class="stack"><thead><tr>${cols.map(c=>`<th tabindex="0" data-k="${c.k}"${st&&st.k===c.k?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}>${c.l}</th>`).join('')}</tr></thead><tbody>${shown.map((r,i)=>`<tr tabindex="0" data-i="${i}">${cols.map(c=>`<td>${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>limit?`<p class="note">Showing the top ${limit} of ${rows.length.toLocaleString()}.</p>`:`<p class="note">${rows.length.toLocaleString()} rows.</p>`}`;
+  const t=$(el);
+  t.querySelectorAll('th').forEach(th=>{const go=()=>{const k=th.dataset.k;const cur=S.sort[view];S.sort[view]={k,d:cur&&cur.k===k?-cur.d:-1};render()};th.onclick=go;th.onkeydown=e=>{if(e.key==='Enter')go()}});
+  t.querySelectorAll('tbody tr').forEach(tr=>{const go=e=>{if(e.target.closest('[data-stop]'))return;const row=shown[+tr.dataset.i];(view==='farm'?pickFarm:openItem)(row.r||row)};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go(e)}});
+}
+
+function renderPrices(){
+  const it=mine();if(!it)return;
+  const q=$('q').value.trim().toLowerCase();
+  let rows;
+  if(!q){rows=[...it.byId.values()].filter(r=>r.sold_per_day).sort((a,b)=>b.mkt*b.sold_per_day-a.mkt*a.sold_per_day).slice(0,60);}
+  else rows=it.rows.filter(r=>r.name.toLowerCase().includes(q)||String(r.id)===q).sort((a,b)=>(b.sold_per_day||0)-(a.sold_per_day||0));
+  rows=rows.map(r=>({r,name:r.name,minp:r.minp,mkt:r.mkt,med:r.med,usual:usualOf(r.id,r),qty:r.qty,chg:r.chg24,sold:r.sold_per_day}));
+  table('t-prices','prices',[
+    {k:'name',l:q?'Item':'Item (most traded, until you search)',f:r=>itemCell(r.r)},
+    {k:'minp',l:'Lowest buyout',f:r=>money(r.minp)},
+    {k:'mkt',l:'Market value',f:r=>money(r.mkt)},
+    {k:'usual',l:'Usual (7d)',f:r=>money(r.usual)},
+    {k:'qty',l:'Listed',f:r=>num(r.qty,0)},
+    {k:'chg',l:'24h',f:r=>pct(r.chg)},
+    {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+  ],rows,100);
+}
+function fOpts(){return {disc:+$('f-disc').value||0,prof:+$('f-prof').value||0,sold:+$('f-sold').value||0,budget:+$('f-budget').value||0,noGear:$('f-gear').checked}}
+function renderFlips(){
+  table('t-flips','flips',[
+    {k:'name',l:'Item',f:r=>itemCell(r.r,`${num(r.qty,0)} listed · sale rate ${num(r.rate,0)}%`)},
+    {k:'buy',l:'Buy at',f:r=>money(r.buy)},
+    {k:'usual',l:'Usual (7d)',f:r=>money(r.usual)},
+    {k:'resell',l:'Relist at',f:r=>money(r.resell)},
+    {k:'profit',l:'Profit after cut',f:r=>`<b class="up">${money(r.profit)}</b>`},
+    {k:'disc',l:'Discount',f:r=>num(r.disc,0)+'%'},
+    {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
+    {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+    {k:'chg',l:'24h',f:r=>pct(r.chg)},
+  ],flips(fOpts()));
+}
+function renderFarm(){
+  table('t-farm','farm',[
+    {k:'name',l:'Material',f:r=>itemCell(r.r,r.kind)},
+    {k:'mkt',l:'Market value',f:r=>money(r.mkt)},
+    {k:'trend',l:'vs 7d usual',f:r=>pct(r.trend)},
+    {k:'sold',l:'Sold/day',f:r=>num(r.sold,0)},
+    {k:'day',l:'Gold traded/day',f:r=>money(r.day)},
+    {k:'qty',l:'Listed',f:r=>num(r.qty,0)},
+    {k:'where',l:'Where (Classic)',f:r=>`<small style="max-width:260px">${esc(r.where)||'—'}</small>`},
+  ],farm({kind:$('f-kind').value,sold:+$('f-fsold').value||0}));
+  calc();
+}
+function pickFarm(r){S.farmSel=r;$('c-item').innerHTML=itemCell(r);calc();$('c-rate').focus()}
+function calc(){
+  const r=S.farmSel;if(!r){$('c-out').textContent='—';return}
+  const fresh=mine()?.byId.get(r.id)||r;const rate=+$('c-rate').value||0;
+  $('c-out').innerHTML=money(fresh.mkt*rate*(1-CUT[S.faction]));
+  const spd=fresh.sold_per_day||0;
+  $('c-warn').textContent=spd&&rate>spd/4?`About ${num(spd,0)} sell a day in this house, so an hour's farm is ${num(rate/spd*100,0)}% of a day's sales. Sell over several days or across houses.`:'';
+}
+function renderCraft(){
+  table('t-craft','craft',[
+    {k:'name',l:'Craft',f:r=>itemCell(r.r,`${esc(r.prof)}${r.rec.qty>1?` · makes ${r.rec.qty}`:''} · ${r.parts}`)},
+    {k:'cost',l:'Reagent cost',f:r=>money(r.cost)+(r.unpriced?'<small>+ vendor items</small>':'')},
+    {k:'sell',l:'Sells for (after cut)',f:r=>money(r.sell)},
+    {k:'profit',l:'Profit',f:r=>`<b class="${r.profit>=0?'up':'down'}">${money(r.profit)}</b>`},
+    {k:'margin',l:'Margin',f:r=>r.margin==null?'—':pct(r.margin)},
+    {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+  ],crafts({prof:$('f-prof2').value,sold:+$('f-csold').value||0,onlyPriced:$('f-priced').checked}));
+}
+function renderRoutes(){
+  table('t-routes','routes',[
+    {k:'name',l:'Item',f:r=>itemCell(r.r,`${esc(r.from)} → ${esc(r.to)}`)},
+    {k:'buy',l:'Buy at',f:r=>money(r.buy)},
+    {k:'sell',l:'Sell at',f:r=>money(r.sell)},
+    {k:'profit',l:'Profit after cut',f:r=>`<b class="up">${money(r.profit)}</b>`},
+    {k:'roi',l:'Return',f:r=>num(r.roi,0)+'%'},
+    {k:'dqty',l:'Listed where sold',f:r=>num(r.dqty,0)},
+    {k:'sold',l:'Sold/day',f:r=>num(r.sold)},
+  ],routes({prof:+$('f-rprof').value||0,qty:+$('f-rqty').value||1,sold:+$('f-rsold').value||0}));
+}
+function renderBest(){
+  const it=mine();if(!it)return;
+  const fl=flips({disc:20,prof:1,sold:2,noGear:false}).filter(x=>x.rate>=25);
+  const fa=farm({sold:25}).sort((a,b)=>b.mkt-a.mkt);
+  const cr=crafts({sold:2,onlyPriced:true}).filter(x=>x.profit>0);
+  const ro=routes({prof:2,qty:5,sold:1});
+  const top=fl[0];
+  $('heroMain').innerHTML=top?`<div class="k">Best flip in your ${FNAME[S.faction]} house right now</div><h2>${itemCell(top.r)}</h2>
+    <div class="num">${money(top.buy)} → ${money(top.resell)}</div>
+    <p>Buy the lowest listing, relist near its usual price and keep <b class="up">${money(top.profit)}</b> a unit after the 5% cut. It's ${num(top.disc,0)}% under its 7-day usual price, and about ${num(top.sold)} sell a day.</p>`
+    :`<div class="k">No strong flips right now</div><h2>The market is tight</h2><p>Nothing liquid is 20% under its usual price. Try farming or crafting below.</p>`;
+  const sumF=fl.slice(0,10).reduce((s,x)=>s+x.profit,0);
+  $('heroSide').innerHTML=`<div class="stat"><span>Top 10 flips, buying one of each</span><b class="up">${money(sumF)}</b><span>profit after the cut · prices ${ago(it.ts)}</span></div>
+    <div class="stats3"><a class="stat" href="#flips"><span>Flips</span><b>${fl.length}</b></a><a class="stat" href="#craft"><span>Good crafts</span><b>${cr.length}</b></a><a class="stat" href="#routes"><span>Routes</span><b>${ro.length}</b></a></div>`;
+  const card=(h,sub,list,f,href)=>`<div class="card"><div class="cardh"><span class="glyph"><svg class="i"><use href="#i-${href}"/></svg></span><div><h3>${h}</h3><p class="sub">${sub}</p></div></div><ol>${list.slice(0,6).map((x,i)=>`<li data-c="${href}" data-i="${i}" tabindex="0"><div class="n">${icon(x.r)}<span class="q${+x.r.q||1}">${esc(x.r.name)}</span></div>${f(x)}</li>`).join('')||'<li>Nothing right now</li>'}</ol><a class="more" href="#${href}">See all <svg class="i"><use href="#i-arrow"/></svg></a></div>`;
+  const lists={flips:fl,farm:fa,craft:cr,routes:ro};
+  $('bestCards').innerHTML=
+    card('Flips','Profit per unit, liquid items only',fl,x=>`<b class="up">${money(x.profit)}</b>`,'flips')+
+    card('Farm','Highest-value materials selling 25+ a day',fa,x=>money(x.mkt),'farm')+
+    card('Craft','Profit per craft, all reagents priced',cr,x=>`<b class="up">${money(x.profit)}</b>`,'craft')+
+    card('Trade routes','Faction house ↔ Blackwater',ro,x=>`<span title="${esc(x.from)} → ${esc(x.to)}"><b class="up">${money(x.profit)}</b></span>`,'routes');
+  $('bestCards').querySelectorAll('li[data-c]').forEach(li=>{const go=()=>{const x=lists[li.dataset.c][+li.dataset.i];if(li.dataset.c==='farm'){location.hash='farm';pickFarm(x.r)}else openItem(x.r)};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+
+// ---------- item detail ----------
+async function openItem(r){
+  const d=$('dlg');
+  $('dTitle').innerHTML=`${icon(r)}<h2><a class="q${+r.q||1}" style="color:inherit" href="${IT}${+r.id}" target="_blank" rel="noopener">${esc(r.name)}</a></h2>`;
+  const u=usualOf(r.id,r);const cut=CUT[S.faction];
+  const resell=Math.min(u||r.mkt,r.med||u||r.mkt);
+  $('dBody').innerHTML=`<div class="kpis">
+    <div><span>Lowest buyout</span><b>${money(r.minp)}</b></div>
+    <div><span>Market value</span><b>${money(r.mkt)}</b></div>
+    <div><span>Usual (7 days)</span><b>${money(u)}</b></div>
+    <div><span>Listed / sold a day</span><b>${num(r.qty,0)} / ${num(r.sold_per_day)}</b></div>
+    <div><span>Flip one now</span><b class="${resell*(1-cut)-r.minp>0?'up':'down'}">${money(resell*(1-cut)-r.minp)}</b></div>
+  </div>
+  <h3 style="font-size:20px;margin:4px 0 8px">Where to get it</h3>${sourcesHTML(r)}
+  <h3 style="font-size:20px;margin:4px 0 8px">Last 36 days in your ${FNAME[S.faction]} house</h3>
+  <svg class="ch" id="chart" role="img" aria-label="Daily market value and lowest buyout"></svg>
+  <p class="note"><span style="color:var(--gold)">━ market value</span> &nbsp; <span style="color:var(--up)">━ lowest buyout</span></p>
+  <h3 style="font-size:20px;margin:14px 0 8px">Every house in ${S.region.toUpperCase()}</h3><div id="xh" class="scroll"><p class="note">Loading…</p></div>`;
+  if(!d.open)d.showModal();
+  drawChart(r.id);
+  vendorPrice(r);
+  try{
+    const x=await getJSON(`/item/${+r.id}?region=${S.region}`);
+    const rows=x.prices.filter(p=>!p.bkey);
+    $('xh').innerHTML=`<table><thead><tr><th>House</th><th>Lowest buyout</th><th>Market value</th><th>Listed</th></tr></thead><tbody>${rows.map(p=>`<tr${p.set===S.set&&p.faction===S.faction?' style="font-weight:700"':''}><td>${esc(p.label)} ${esc(FNAME[p.faction]||p.faction)}</td><td>${money(p.minp)}</td><td>${money(p.mkt)}</td><td>${num(p.qty,0)}</td></tr>`).join('')}</tbody></table>`;
+    setStatus(S.ready,1);
+  }catch(e){$('xh').innerHTML=`<p class="note">Couldn't load other houses: ${esc(e.message)}</p>`}
+}
+function anyRow(id){return mine()?.byId.get(id)||neutral()?.byId.get(id)}
+function nameLink(id){const r=anyRow(id);return r?`<a href="#" data-open="${+id}" class="q${+r.q||1}">${esc(r.name)}</a>`:esc(VENDOR[id]||'Item '+id)+(VENDOR[id]?' (vendor)':'')}
+function sourcesHTML(r){
+  const rc=S.recipes?.recipes||[],pn=S.recipes?.professions||{};
+  const made=rc.filter(x=>x.product===r.id),used=rc.filter(x=>x.reagents.some(g=>g[0]===r.id));
+  let h='';
+  for(const x of made){
+    let cost=0,miss=0;for(const [id,n] of x.reagents){const q=mine()?.byId.get(id);const c=q&&(q.mkt||q.minp);if(c)cost+=c*n;else miss++}
+    const learn=x.taught_by.length?`Learn it from ${x.taught_by.map(t=>{const q=mine()?.byId.get(t);return nameLink(t)+(q?.minp?` (${money(q.minp)} on the auction house)`:'')}).join(' or ')}.`:'Learn it from a trainer.';
+    h+=`<li><b>Crafted</b> with ${esc(pn[x.profession]||x.profession)}${x.skill?` (skill ${+x.skill})`:x.yellow?` (around skill ${+x.yellow})`:''}${x.qty>1?`, makes ${+x.qty}`:''}: ${x.reagents.map(([id,n])=>`${+n}× ${nameLink(id)}`).join(', ')}. Reagents cost ${money(cost)} here${miss?' plus vendor items':''}. ${learn}</li>`;
+  }
+  if(!made.length&&r.cls===7&&GATHER[r.sub])h+=`<li><b>${GATHER[r.sub][0]}</b>: ${GATHER[r.sub][1]}.${ZONES[r.name]?` In original Classic: ${esc(ZONES[r.name])}.`:''}</li>`;
+  else if(!made.length&&ZONES[r.name])h+=`<li><b>Farm</b>: in original Classic, ${esc(ZONES[r.name])}.</li>`;
+  h+=`<li id="vsell">Vendor price: loading…</li>`;
+  if(used.length)h+=`<li><b>Used in ${used.length} recipe${used.length>1?'s':''}</b>: ${used.slice(0,8).map(x=>x.product&&anyRow(x.product)?nameLink(x.product):esc(x.name)).join(', ')}${used.length>8?` and ${used.length-8} more`:''}.</li>`;
+  h+=`<li><b>Drops, vendors and quests</b>: <a href="https://foreverdb.net/item/${+r.id}" target="_blank" rel="noopener">see it on ForeverDB</a></li>`;
+  return `<ul class="src">${h}</ul>`;
+}
+async function vendorPrice(r){
+  try{
+    const t=await getJSON(`/item/${+r.id}/tooltip?region=${S.region}&house=${houseId(S.faction)}`);
+    const el=$('vsell');if(!el)return;
+    const m=(t.lines||[]).find(l=>l.k==='money')?.m;
+    if(!m){el.innerHTML='<b>Vendor price</b>: vendors won\'t buy it.';return}
+    const flip=r.minp&&r.minp<m;
+    el.innerHTML=`<b>Vendor price</b>: vendors pay ${money(m)} each.`+(flip?` <b class="up">Vendor flip: buy the cheapest listing at ${money(r.minp)} and sell it to a vendor for ${money(m-r.minp)} profit.</b>`:'');
+  }catch(e){const el=$('vsell');if(el)el.textContent='Vendor price: could not load.'}
+  setStatus(S.ready,1);
+}
+function drawChart(id){
+  const svg=$('chart'),h=hist();if(!svg)return;
+  const arr=h?.items[id];const W=svg.clientWidth||600,H=220,P={l:64,r:12,t:12,b:26};
+  if(!arr){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor">No history for this item</text>`;return}
+  const pts=h.days.map((t,i)=>({t,v:arr[i]})).filter(p=>p.v);
+  const ys=pts.flatMap(p=>[p.v[0],p.v[1]]).filter(x=>x>0);const lo=Math.min(...ys)*.95,hi=Math.max(...ys)*1.05;
+  const X=i=>P.l+(W-P.l-P.r)*(pts.length<2?.5:i/(pts.length-1)),Y=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo||1));
+  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${pts.map((p,i)=>p.v[k]>0?`${X(i).toFixed(1)},${Y(p.v[k]).toFixed(1)}`:'').join(' ')}"/>`;
+  const ticks=[lo,(lo+hi)/2,hi].map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(moneyText(v))}</text>`).join('');
+  const dl=t=>new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  svg.innerHTML=ticks+line(0,'var(--up)')+line(1,'var(--gold)')+`<text x="${P.l}" y="${H-6}" font-size="12" fill="var(--mute)">${dl(pts[0].t)}</text><text x="${W-P.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${dl(pts[pts.length-1].t)}</text>`;
+}
+
+// ---------- routing and events ----------
+const VIEWS=['best','prices','flips','farm','craft','routes','how'];
+function view(){const v=location.hash.slice(1);return VIEWS.includes(v)?v:'best'}
+function render(){
+  const v=view();
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('a.nl').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(!mine())return;
+  ({best:renderBest,prices:renderPrices,flips:renderFlips,farm:renderFarm,craft:renderCraft,routes:renderRoutes,how:()=>{}})[v]();
+}
+addEventListener('hashchange',()=>{render();scrollTo({top:0})});
+$('region').value=S.region;$('faction').value=S.faction;
+$('region').onchange=e=>{S.region=e.target.value;store.set('region',S.region);loadAll()};
+$('set').onchange=e=>{S.set=e.target.value;store.set('set',S.set);loadAll()};
+$('faction').onchange=e=>{S.faction=e.target.value;store.set('faction',S.faction);S.farmSel=null;loadAll()};
+$('refresh').onclick=()=>loadAll(true);
+$('dClose').onclick=()=>$('dlg').close();
+$('dBody').addEventListener('click',e=>{const a=e.target.closest('a[data-open]');if(!a)return;e.preventDefault();const r=anyRow(+a.dataset.open);if(r){$('dlg').scrollTop=0;openItem(r)}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderPrices,150)};
+// remembered filter inputs
+const FIL=['f-disc','f-prof','f-sold','f-budget','f-gear','f-kind','f-fsold','f-csold','f-priced','f-rprof','f-rqty','f-rsold','c-rate'];
+for(const id of FIL){const el=$(id);const sv=store.get(id,null);if(sv!=null){if(el.type==='checkbox')el.checked=sv;else el.value=sv}
+  el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{store.set(id,el.type==='checkbox'?el.checked:el.value);id==='c-rate'?calc():render()})}
+$('f-prof2').onchange=e=>{store.set('prof2',e.target.value);render()};
+// hourly auto refresh while open (Blizzard publishes about once an hour)
+setInterval(()=>{if(S.loadedAt&&Date.now()-S.loadedAt>60*60*1000&&!document.hidden)loadAll(true)},60*1000);
+
+// ---------- realm picker, global search, phone tweaks ----------
+function updateChip(){const o=$('set').selectedOptions[0];$('chipT').textContent=`${S.region.toUpperCase()} · ${o?o.textContent:''} · ${FNAME[S.faction]}`}
+$('chip').onclick=()=>$('realmDlg').showModal();
+$('realmDone').onclick=()=>$('realmDlg').close();
+$('realmDlg').addEventListener('click',e=>{if(e.target===$('realmDlg'))$('realmDlg').close()});
+let gsSel=-1,gsList=[];
+function gsRender(){
+  const raw=$('gs').value.trim(),q=raw.toLowerCase(),box=$('gsr'),it=mine();
+  if(!q||!it){box.hidden=true;return}
+  const st=n=>n.toLowerCase().startsWith(q)?1:0;
+  gsList=it.rows.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>st(b.name)-st(a.name)||(b.sold_per_day||0)-(a.sold_per_day||0)).slice(0,7);
+  box.innerHTML=gsList.map((r,i)=>`<button type="button" data-i="${i}" class="${i===gsSel?'on':''}"><span class="it">${icon(r)}<span class="q${+r.q||1}">${esc(r.name)}${r.sfx?' '+esc(r.sfx):''}</span></span>${money(r.minp)}</button>`).join('')+`<button type="button" class="all" data-all="1">See all results for “${esc(raw)}”</button>`;
+  box.hidden=false;
+}
+function gsAll(){$('q').value=$('gs').value;$('gsr').hidden=true;$('gs').blur();if(location.hash!=='#prices')location.hash='prices';else renderPrices()}
+$('gs').addEventListener('input',()=>{gsSel=-1;gsRender()});
+$('gs').addEventListener('focus',gsRender);
+$('gs').addEventListener('blur',()=>setTimeout(()=>{$('gsr').hidden=true},150));
+$('gs').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();gsSel=Math.max(-1,Math.min(gsList.length-1,gsSel+(e.key==='ArrowDown'?1:-1)));gsRender()}
+  else if(e.key==='Enter'){e.preventDefault();if(gsSel>=0&&gsList[gsSel]){$('gsr').hidden=true;openItem(gsList[gsSel])}else gsAll()}
+  else if(e.key==='Escape'){$('gsr').hidden=true}
+});
+$('gsr').addEventListener('mousedown',e=>e.preventDefault());
+$('gsr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)return gsAll();const r=gsList[+b.dataset.i];$('gsr').hidden=true;if(r)openItem(r)});
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('gs').focus()}});
+if(matchMedia('(max-width:760px)').matches)document.querySelectorAll('details.fbox').forEach(d=>{d.open=false});
+render();loadAll();
+}
+</script>
+</body>
+</html>
